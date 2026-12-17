@@ -123,7 +123,7 @@ const resultOf = p => p.textContent('#result');
       const d = thursday, p = await page(1366, 768); await open(p, d); await toStep2(p, d);
       eq(await p.textContent('#step'), T.stepTitle(2)); eq(await p.isDisabled('#go'), true); eq(await p.textContent('#why'), T.openWhy(d.board, answer(d))); eq(await p.textContent('#runNo'), T.runCounter(1));
       eq((await p.$$eval('#board .hit', e => e.map(x => x.dataset.out))).sort(), E.pluggable(d.board).map(o => o.id).sort(), 'every legal outlet is a target and nothing else is');
-      eq(await p.$$eval('#board .shut', e => e.length), d.board.closed.length, 'a shut tap is drawn, and cannot be corked');
+      eq(await p.$$eval('#board .shut', e => e.length), d.board.closed.length, 'a shut tap is drawn, and cannot be corked'); eq(await p.$$eval('#board .gshut', e => e.length), d.board.closed.length, 'the tube behind a shut tap is darkened');
       eq(await p.textContent('#trayText'), T.tray(d.tray, d.tray)); assert((await p.textContent('#goal')).includes(T.flask(d.board, d.goal.target)));
       const ids = E.pluggable(d.board).map(o => o.id); await cork(p, [ids[0]]); eq(await p.textContent('#trayText'), T.tray(d.tray - 1, d.tray)); eq(await p.isDisabled('#go'), false); assert(!(await p.$('#why')));
       // the flow labels are the engine's preview for the corks placed

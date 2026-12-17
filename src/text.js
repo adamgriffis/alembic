@@ -53,7 +53,7 @@
     ['Outlet', 'A Y-tube branch, a side arm or an overflow spout. Each outlet can take a cork.'],
     ['Split', `${cap(numWord(BRANCHES))} open outlets share the liquid equally.`],
     ['Cork', `Closes an outlet. A closed outlet passes nothing. You place corks in ${step(2).toLowerCase()}.`],
-    ['Shut tap', 'A brass tap that was shut before you arrived. It passes nothing, and you cannot open it.'],
+    ['Shut tap', 'A red tap with a white bar, shut before you arrived. Its tube is dark. It passes nothing, and you cannot open it.'],
     ['Filled', 'Full to the lip. The chemist wants a certain flask filled first.'],
     ['Trough', 'The stone trough at the bottom. Liquid that leaves the last flasks runs into it.'],
     ['Run', `You press ${L.open} and watch the liquid. You get ${plural(MAX_RUNS, 'run')} in ${step(2).toLowerCase()}.`],
@@ -84,7 +84,7 @@
       if (wide.length) return `New today: wide flasks of ${list(wide.map(String))} squares. Count the squares, not the width.`;
     }
     if (dow === 3 && day.goal.kind === 'target' && b.nodes[day.goal.target].drain) return "New today: the chemist's flask has its own side arm. While that arm is open, the flask can never fill up.";
-    if (dow === 4 && (b.closed || []).length) return 'New today: a shut tap. The grey brass tap on a tube is shut, and you cannot open it.';
+    if (dow === 4 && (b.closed || []).length) return 'New today: a shut tap. The red tap with a white bar is shut, and its tube is dark. No liquid passes it, and you cannot open it.';
     if (dow === 0) return 'Sunday: after a flask fills up, its liquid spills onward and changes the flow.';
     return '';
   }
