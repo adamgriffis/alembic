@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Alembic</title>
+<meta name="description" content="Alembic: a daily liquid puzzle in a chemist's laboratory. Guess which flask fills first, then cork the tubes so the chemist's flask does.">
+<meta name="theme-color" content="#2a180e">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta property="og:title" content="Alembic">
+<meta property="og:description" content="A daily liquid puzzle. Guess which flask fills first, then cork the tubes so the chemist's flask does.">
+<meta property="og:image" content="https://alembic.adamgriffis.me/share-card.jpg">
+<meta property="og:url" content="https://alembic.adamgriffis.me">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* VOICE a quiet night in a chemist's laboratory, 1860; precise, a little proud
+   PICTURE walnut shelves lit by oil lamps; glass flasks joined by tubes; a carboy on a brass stand at the top, a stone trough at the bottom
+   COLOUR walnut and lamp amber for the room, parchment for the cards, bright teal for the liquid (the brightest thing on screen), brass for taps and accents
+   TYPE Fraunces for headings, Atkinson Hyperlegible for everything else
+   LAYOUT laptop: board left, panel right; phone: header, board, panel. The board always fits the screen: it scales, it never scrolls */
+:root{color-scheme:dark;
+  --ink:#2b2010;--muted:#6a5a42;--paper:#f6ecd2;--paper2:#ebdcb8;--line:#cdb98c;
+  --teal:#0e8a80;--teal2:#2fe0c8;--brass:#b8862b;--brass2:#e8c56a;--red:#b5432f;--wood:#3b2416;--wood2:#241409;--light:#f3e3bd;
+  --r:14px;--body:"Atkinson Hyperlegible",system-ui,sans-serif;--head:"Fraunces",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font-family:var(--body);color:var(--ink);background:#241409 url(/art/bg-portrait.jpg) center/cover no-repeat fixed;overflow-x:hidden}
+@media (min-aspect-ratio:1/1){body{background-image:url(/art/bg-landscape.jpg)}}
+button{font:inherit;cursor:pointer}
+button:focus-visible,.hit:focus-visible,.terrace:focus-visible,.term:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+h1,h2,h3{font-family:var(--head);margin:0}
+.app{height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:1240px;margin:0 auto;padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:8px 10px;padding:4px 10px;background:rgba(36,20,9,.82);border:1px solid rgba(232,197,106,.35);border-radius:var(--r);color:var(--light);flex:none}
+header h1{font-size:24px;color:var(--brass2);letter-spacing:.01em}
+header .date{color:#d9c79b;font-size:14px}
+header .sp{flex:1}
+#acct{display:inline-flex;gap:4px;align-items:center}
+.hbtn,.chip{border:1px solid rgba(232,197,106,.55);background:transparent;color:var(--light);border-radius:999px;padding:5px 12px;font-size:14px;min-height:32px;text-decoration:none;display:inline-flex;align-items:center}
+.chip.k{border-color:transparent;text-decoration:underline;padding:5px 6px}
+.notice{margin:6px 0 0;padding:6px 10px;background:#fff3cf;border-radius:10px;font-size:14px;flex:none}
+.msg{margin:10px;color:var(--light);font-size:18px;text-align:center}
+main{flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:10px;margin-top:6px}
+main[hidden]{display:none}
+.boardwrap{position:relative;min-height:0;border-radius:var(--r);background:linear-gradient(rgba(40,26,14,.55),rgba(24,14,6,.7));box-shadow:inset 0 0 0 1px rgba(232,197,106,.25);padding:4px;display:flex}
+svg.board{display:block;width:100%;height:100%;min-height:0}
+.panel{min-height:0;overflow:auto;background:rgba(246,236,210,.96);border-radius:var(--r);padding:12px 14px;box-shadow:0 2px 12px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:9px;align-self:start;max-height:100%}
+.step{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.goal{font-size:17px;line-height:1.35}
+.goal b{color:var(--teal)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:700;font-size:16px;background:var(--teal);color:#fff;min-height:46px}
+.btn.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{background:#b8b3a2;color:#f2efe4;cursor:not-allowed}
+.why{font-size:13px;color:var(--muted)}
+.tray{display:flex;align-items:center;gap:6px;font-size:15px;flex-wrap:wrap}
+.cork{width:15px;height:22px;border-radius:4px 4px 6px 6px;background:linear-gradient(#d2a064,#92622f);display:inline-block;box-shadow:inset 0 2px 0 rgba(255,255,255,.3)}
+.cork.used{opacity:.25}
+.result{font-size:16px;line-height:1.4;padding:9px 12px;border-radius:10px;background:#fff;border-left:5px solid #9a9a8a}
+.result.ok{border-color:var(--teal)}.result.bad{border-color:var(--red)}
+.result:empty{display:none}
+.small{font-size:13px;color:var(--muted)}
+.hint{font-size:14px;background:#fff6d6;border:1px solid #ecd98a;border-radius:10px;padding:7px 10px}
+.hint:empty{display:none}
+.term{text-decoration:underline dotted 2px;text-underline-offset:3px;cursor:help;color:inherit}
+.tip{position:fixed;z-index:30;max-width:260px;background:#241409;color:#fff;font-size:14px;line-height:1.35;padding:8px 10px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.tip[hidden]{display:none}
+dialog{border:0;border-radius:18px;padding:0;max-width:min(580px,94vw);max-height:92vh;overflow:auto;background:var(--paper);color:var(--ink);box-shadow:0 30px 60px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(20,10,4,.72)}
+.dlg{padding:18px 18px 14px}
+.dlg h2{font-size:24px;color:var(--teal);margin-bottom:6px}
+.dlg h3{margin-top:12px}
+.dlg p{line-height:1.45;margin:8px 0}
+.dlg ol{padding-left:20px;line-height:1.45}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
+.dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--teal)}
+.tb{background:linear-gradient(rgba(40,26,14,.9),rgba(24,14,6,.95));border-radius:12px;padding:4px}
+.tb svg.board{height:300px}
+table.gl{border-collapse:collapse;width:100%;font-size:14px}
+table.gl td{border-top:1px solid var(--line);padding:6px 4px;vertical-align:top}
+table.gl td:first-child{font-weight:700;white-space:nowrap;padding-right:10px}
+.big{font-family:var(--head);font-size:34px;color:var(--teal)}
+pre.share{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;font:15px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap}
+/* board */
+.gt0{fill:none;stroke:rgba(235,248,255,.8);stroke-width:12;stroke-linejoin:round;stroke-linecap:round}
+.gt1{fill:none;stroke:rgba(30,40,50,.6);stroke-width:7;stroke-linejoin:round;stroke-linecap:round}
+.glassgrid line{stroke:#fff;stroke-opacity:.24}
+.flowAnim{fill:none;stroke:#d6fff8;stroke-dasharray:6 14;stroke-linecap:round;animation:flow .7s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-20}}
+@media (prefers-reduced-motion:reduce){.flowAnim{animation:none}}
+.plq{fill:#f7edcf;stroke:#6b4a2a;stroke-width:1.5}
+.tname{font:700 16px var(--body);fill:#2b2010}
+.szb{fill:#0e7f78;stroke:#fff;stroke-width:2}
+.szt{font:700 14px var(--body);fill:#fff}
+.dtag{fill:#3b2a1a;stroke:#f6e7c4;stroke-width:1.5}
+.dnum{font:700 14px var(--body);fill:#fff}
+.shb{fill:#fff;stroke:#0e7f78;stroke-width:1.5}
+.share-lbl{font:700 15px var(--body);fill:#0a5f5a}
+.rlbl{font:700 14px var(--body);fill:#fff;paint-order:stroke;stroke:#2a1a0a;stroke-width:3px}
+.ordt{font:700 15px var(--body);fill:#3b2a00}
+.pickbox{fill:transparent}
+.terrace{outline:none}
+.pickable .terrace{cursor:pointer}
+.pickable .terrace:hover .pickbox,.pickable .terrace:focus .pickbox{fill:rgba(255,211,92,.22)}
+.terrace.picked .pickbox{fill:rgba(255,211,92,.3);stroke:#e8c56a;stroke-width:3}
+.terrace.full .plq{stroke:#0e7f78;stroke-width:3}
+.hit{fill:transparent;cursor:pointer;outline:none}
+.hitring{fill:rgba(255,255,255,.4);stroke:#e8c56a;stroke-width:2.5;stroke-dasharray:4 3;pointer-events:none}
+.hit:hover+.hitring,.hit:focus+.hitring{stroke-width:4;fill:rgba(255,211,92,.45)}
+.hitring.on{fill:none;stroke:#92622f;stroke-dasharray:none}
+@media (max-width:899px),(max-aspect-ratio:1/1){
+  main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+  .panel{align-self:stretch;max-height:46vh;padding:8px 12px;gap:6px}
+  .goal{font-size:15px}.btn{min-height:42px;padding:8px 14px}.hint{font-size:13px;padding:5px 8px}.result{font-size:15px;padding:6px 10px}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .app{padding-top:3px;padding-bottom:3px}header{padding:1px 8px}header h1{font-size:19px}.hbtn,.chip{min-height:28px;padding:2px 10px}
+  main{grid-template-columns:minmax(0,1fr) 290px;grid-template-rows:minmax(0,1fr);margin-top:4px;gap:6px}
+  .panel{padding:6px 10px;gap:5px;max-height:100%;align-self:stretch}
+  .goal{font-size:14px}.btn{min-height:36px;padding:5px 12px;font-size:15px}.hint{font-size:12px;padding:4px 8px}.result{font-size:13px;padding:5px 8px}.step{font-size:12px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Alembic</h1>
+    <span class="date" id="date"></span>
+    <span class="sp"></span>
+    <span id="acct" hidden></span>
+    <button class="hbtn" id="howBtn" type="button"></button>
+    <button class="hbtn" id="rulesBtn" type="button"></button>
+  </header>
+  <p class="notice" id="notice" hidden></p>
+  <p class="msg" id="msg">Loading today's puzzle.</p>
+  <main id="game" hidden>
+    <div class="boardwrap"><svg class="board" id="board" role="img"></svg></div>
+    <section class="panel" id="panel" aria-live="polite">
+      <div class="step" id="step"></div>
+      <div class="goal" id="goal"></div>
+      <div class="hint" id="hint"></div>
+      <div id="controls"></div>
+      <div class="result" id="result"></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="tut"><div class="dlg" id="tutCard"></div></dialog>
+<dialog id="rules"><div class="dlg" id="rulesCard"></div></dialog>
+<dialog id="res"><div class="dlg" id="resCard"></div></dialog>
+<div class="tip" id="tip" hidden></div>
+
+<script>/*ENGINE*/</script>
+<script>/*PRACTICE*/</script>
+<script>/*TEXT*/</script>
+<script>
+(() => {
+const E = AlembicEngine, P = AlembicPractice, T = AlembicText, L = T.LABELS;
+const $ = id => document.getElementById(id);
+const SAVE_KEY = 'alembic.save', SAVE_VERSION = 1, TUT_KEY = 'alembic.tutorialSeen';
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const myTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) { return 'UTC'; } };
+
+// ---- labels: every control name comes from text.js, so prose and buttons agree ----
+$('howBtn').textContent = L.how; $('rulesBtn').textContent = L.rules;
+
+// ---- underlined glossary words ----
+const termRe = new RegExp('\\b(' + T.TERMS.slice().sort((a, b) => b.length - a.length).map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(s|ed)?\\b(?! (?:' + E.NAMES.join('|') + ')\\b)', 'gi');
+function withTerms(text) {
+  const seen = new Set();
+  return text.replace(/(<[^>]+>)|([^<]+)/g, (m, tag, txt) => tag ? tag : txt.replace(termRe, (w, base) => {
+    const g = T.GLOSS.find(x => x[0].toLowerCase() === base.toLowerCase());
+    if (!g || seen.has(g[0])) return w; seen.add(g[0]);
+    return `<span class="term" data-term="${g[0]}" tabindex="0" role="button">${w}</span>`;
+  }));
+}
+
+// ---------- board renderer ----------
+// A side-on rack: each row is a shelf, glass tubes run down between shelves. The geometry is in SVG units; the SVG scales to fit the screen.
+const CW = 132, SQ = 24, PAD = 44, MAXD = 3;
+const A = n => '/art/' + n;
+const pat = (id, img, w, h, fallback) => `<pattern id="${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse"><rect width="${w}" height="${h}" fill="${fallback}"/><image href="${A(img)}" width="${w}" height="${h}" preserveAspectRatio="none"/></pattern>`;
+class BoardView {
+  constructor(svg, board, opts = {}) { this.svg = svg; this.b = board; this.o = opts; this.plugs = new Set(); this.pick = null; this.target = opts.target || null; this.order = opts.order || null; this.labels = !!opts.labels; this.draw(); }
+  layoutRows() { // rows with flasks are tall; rows holding only Y-tubes are short
+    const b = this.b, kind = []; for (const id of Object.keys(b.pos)) { const r = b.pos[id].y, k = b.nodes[id].kind; kind[r] = kind[r] === 'terrace' ? 'terrace' : (k === 'spring' ? 'spring' : (kind[r] || k)); }
+    let y = PAD; this.rowG = [];
+    for (let r = 0; r < b.rows; r++) {
+      const k = kind[r] || 'divider';
+      const [pre, post] = k === 'terrace' ? [46 + MAXD * SQ, 42] : k === 'spring' ? [118, 30] : [58, 34];
+      this.rowG[r] = y + pre; y += pre + post;
+    }
+    this.H = y + 34;
+  }
+  ground(r) { return this.rowG[r]; }
+  xy(id) { const p = this.b.pos[id], n = this.b.nodes[id], g = this.ground(p.y); return { x: PAD + p.x * CW + CW / 2, y: n.kind === 'divider' ? g - 52 : n.kind === 'spring' ? g - 16 : g - MAXD * SQ }; }
+  tbox(id) { const t = this.b.nodes[id], p = this.b.pos[id]; const cx = PAD + p.x * CW + CW / 2; const w = t.w * SQ, h = t.d * SQ; const g = this.ground(p.y); return { x: cx - w / 2, y: g - h, w, h }; }
+  anchor(id) {
+    if (id === 'river') return null;
+    const n = this.b.nodes[id], { x, y } = this.xy(id);
+    if (n.kind === 'terrace') { const bx = this.tbox(id); return { x, y: bx.y - 4 }; }
+    if (n.kind === 'divider') return { x, y: y + 18 };
+    return { x, y };
+  }
+  start(o) {
+    const n = this.b.nodes[o.from], { x, y } = this.xy(o.from);
+    if (n.kind === 'spring') return { x, y: y + 6 };
+    if (n.kind === 'divider') { const i = n.out.indexOf(o.to); return { x: x + (i ? 16 : -16), y: y + 40 }; }
+    const bx = this.tbox(o.from);
+    if (o.type === 'drain') return { x: bx.x - 14, y: bx.y + bx.h - n.dh * SQ, side: -1 };
+    const i = n.spill.indexOf(o.to); return { x: i ? bx.x - 10 : bx.x + bx.w + 10, y: bx.y + 2, side: i ? -1 : 1 };
+  }
+  path(o) {
+    const s = this.start(o);
+    if (o.to === 'river') { const ex = s.side ? s.x + s.side * 14 : s.x; return { d: `M${s.x},${s.y} L${ex},${s.y} L${ex},${this.H - 20}`, mid: { x: ex, y: s.y + 36 }, s }; }
+    const a = this.anchor(o.to);
+    if (o.type === 'spill' || o.type === 'drain') {
+      const ex = s.x + s.side * 14, ax = a.x + s.side * 12, ty = a.y - 22;
+      return { d: `M${s.x},${s.y} L${ex},${s.y} L${ex},${ty} L${ax},${ty} L${ax},${a.y}`, mid: { x: ex, y: (s.y + ty) / 2 }, s };
+    }
+    const my = a.y - 34;
+    return { d: `M${s.x},${s.y} L${s.x},${my} L${a.x},${my} L${a.x},${a.y}`, mid: { x: a.x, y: my + 16 }, s };
+  }
+  draw() {
+    const b = this.b, svg = this.svg;
+    this.layoutRows(); this.W = PAD * 2 + b.cols * CW;
+    svg.setAttribute('viewBox', `0 0 ${this.W} ${this.H}`);
+    svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+    svg.setAttribute('aria-label', T.aria.board);
+    this.outs = E.outlets(b).concat([{ id: `S>${b.nodes.S.out}`, from: 'S', to: b.nodes.S.out, type: 'source' }]);
+    let h = `<defs>${pat('pShelf', 'shelf.png', 128, 22, '#5a3a22')}${pat('pTrough', 'trough.png', 120, 30, '#8a8a82')}
+      <linearGradient id="gLiquid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ff0dc"/><stop offset="1" stop-color="#119c96"/></linearGradient>
+      <filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-opacity=".35"/></filter></defs>`;
+    for (let r = 1; r < b.rows; r++) h += `<rect x="6" y="${this.ground(r)}" width="${this.W - 12}" height="22" fill="url(#pShelf)"/>`;
+    h += `<rect x="0" y="${this.H - 30}" width="${this.W}" height="30" fill="url(#pTrough)"/><text x="${this.W - 12}" y="${this.H - 9}" text-anchor="end" class="rlbl">${T.cap(L.trough)}</text>`;
+    for (const o of this.outs) { const d = this.path(o).d; h += `<path d="${d}" class="gt0"/><path d="${d}" class="gt1"/>`; }
+    h += `<g id="flowG"></g>`;
+    const sp = this.xy('S');
+    h += `<image href="${A('reservoir.png')}" x="${sp.x - 56}" y="${sp.y - 100}" width="112" height="112" filter="url(#sh)"/><text x="${sp.x + 54}" y="${sp.y + 2}" class="rlbl">Reservoir</text>`;
+    for (const id of Object.keys(b.nodes)) if (b.nodes[id].kind === 'divider') {
+      const { x, y } = this.xy(id), d = `M${x},${y + 8} v12 M${x},${y + 20} L${x - 16},${y + 40} M${x},${y + 20} L${x + 16},${y + 40}`;
+      h += `<path d="${d}" class="gt0"/><path d="${d}" class="gt1"/><circle cx="${x}" cy="${y + 20}" r="7" fill="rgba(235,248,255,.5)" stroke="#fff" stroke-width="1.5"/>`;
+    }
+    h += `<g id="terrG">`;
+    for (const id of E.terraces(b)) {
+      const t = b.nodes[id], bx = this.tbox(id), { x, y, w, h: ht } = bx;
+      let grid = '';
+      for (let i = 1; i < t.w; i++) grid += `<line x1="${x + i * SQ}" y1="${y}" x2="${x + i * SQ}" y2="${y + ht}"/>`;
+      for (let j = 1; j < t.d; j++) grid += `<line x1="${x}" y1="${y + j * SQ}" x2="${x + w}" y2="${y + j * SQ}"/>`;
+      const nw = t.name.length * 5.6;
+      h += `<g class="terrace" data-id="${id}" role="button" tabindex="0" aria-label="${T.flask(b, id)}, ${T.sizeText(t)}">
+        <rect class="pickbox" x="${x - 22}" y="${y - 54}" width="${w + 44}" height="${ht + 70}" rx="12"/>
+        <rect x="${x - 3}" y="${y - 4}" width="${w + 6}" height="${ht + 8}" rx="7" fill="rgba(220,240,255,.10)"/>
+        <rect class="wlvl" x="${x}" y="${y + ht}" width="${w}" height="0" fill="url(#gLiquid)"/>
+        <g class="grid glassgrid">${grid}</g>
+        <rect x="${x - 3}" y="${y - 4}" width="${w + 6}" height="${ht + 8}" rx="7" fill="none" stroke="rgba(235,248,255,.85)" stroke-width="2.5"/>
+        <rect x="${x + 3}" y="${y + 2}" width="4" height="${ht - 4}" rx="2" fill="#fff" opacity=".35"/>
+        <rect x="${x - 7}" y="${y - 8}" width="${w + 14}" height="6" rx="3" fill="rgba(235,248,255,.9)"/>
+        <g class="plaque" transform="translate(${x + w / 2},${y - 26})">
+          <rect x="${-(nw + 24)}" y="-14" width="${nw * 2 + 48}" height="26" rx="13" class="plq"/>
+          <text class="tname" x="-12" y="5" text-anchor="middle">${t.name}</text>
+          <circle cx="${nw + 9}" cy="-1" r="12" class="szb"/><text class="szt" x="${nw + 9}" y="4" text-anchor="middle">${t.w * t.d}</text>
+        </g><g class="mark"></g></g>`;
+    }
+    h += `</g><g id="outG"></g>`;
+    svg.innerHTML = h;
+    this.drawOutlets(); this.drawMarks();
+    svg.querySelectorAll('.terrace').forEach(g => { const f = () => this.o.onPick && this.o.onPick(g.dataset.id); g.addEventListener('click', f); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }); });
+  }
+  scale() { const r = this.svg.getBoundingClientRect(); return r.width && r.height ? Math.min(r.width / this.W, r.height / this.H) : 1; }
+  drawOutlets() {
+    const g = this.svg.querySelector('#outG'); let h = '';
+    const rad = Math.max(17, Math.min(30, 22 / this.scale()));
+    const open = new Set(E.pluggable(this.b).map(o => o.id));
+    for (const o of this.outs) {
+      if (o.type === 'source') continue;
+      const s = this.start(o), shut = !open.has(o.id), plug = this.plugs.has(o.id);
+      const div = this.b.nodes[o.from].kind === 'divider';
+      const px = div ? s.x : s.x + (s.side || 0) * 4, py = div ? s.y + 6 : s.y;
+      if (o.type === 'drain') {
+        const t = this.b.nodes[o.from];
+        h += `<circle cx="${s.x + 14}" cy="${s.y}" r="6" fill="#1d1208" stroke="#c99a3c" stroke-width="2.5"/>`;
+        h += `<g transform="translate(${s.x - 30},${s.y})"><rect x="-13" y="-11" width="26" height="20" rx="6" class="dtag"/><text class="dnum" y="4" text-anchor="middle">${E.drainVol(t)}</text></g>`;
+      }
+      if (shut) { h += `<g transform="translate(${px},${py})" class="shut"><rect x="-12" y="-9" width="24" height="18" rx="3" fill="#8e8f86" stroke="#33332d" stroke-width="2"/><path d="M-7 0 h14" stroke="#e8c56a" stroke-width="3"/></g>`; continue; }
+      if (plug) h += `<image href="${A('cork.png')}" x="${px - 13}" y="${py - 19}" width="26" height="34" filter="url(#sh)"/>`;
+      if (this.o.plugMode) h += `<circle class="hit" data-out="${o.id}" cx="${px}" cy="${py}" r="${rad}" tabindex="0" role="button" aria-label="${T.outLabel(this.b, o)}${plug ? T.aria.plugged : ''}"/><circle class="hitring ${plug ? 'on' : ''}" cx="${px}" cy="${py}" r="12"/>`;
+    }
+    g.innerHTML = h;
+    g.querySelectorAll('.hit').forEach(c => { const f = () => this.o.onPlug && this.o.onPlug(c.dataset.out); c.addEventListener('click', f); c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }); });
+  }
+  drawMarks() {
+    this.svg.querySelectorAll('.terrace').forEach(g => {
+      const id = g.dataset.id, bx = this.tbox(id), t = this.b.nodes[id]; let h = '';
+      g.classList.toggle('picked', this.pick === id);
+      const mx = bx.x + bx.w / 2 - (t.name.length * 5.6 + 40), my = bx.y - 30;
+      if (this.target === id) h += `<g class="tag" transform="translate(${mx},${my - 6})" filter="url(#sh)"><path d="M-14,-12 h22 l8,12 l-8,12 h-22z" fill="#f4e6c0" stroke="#7a5a2a" stroke-width="1.5"/><circle cx="-8" cy="0" r="3" fill="#7a5a2a"/><path d="M-6,-3 h10 M-6,3 h8" stroke="#b5432f" stroke-width="2"/></g>`;
+      if (this.order) { const k = this.order.indexOf(id); if (k >= 0) h += `<g class="ord" transform="translate(${mx},${my - 2})" filter="url(#sh)"><circle r="14" fill="#e8c56a" stroke="#7a4d06" stroke-width="2"/><text y="6" text-anchor="middle" class="ordt">${k + 1}</text></g>`; }
+      g.querySelector('.mark').innerHTML = h;
+    });
+  }
+  setLevels(lvl) {
+    this.svg.querySelectorAll('.terrace').forEach(g => {
+      const id = g.dataset.id, bx = this.tbox(id), r = g.querySelector('.wlvl'), v = lvl[id] || 0;
+      r.setAttribute('y', bx.y + bx.h * (1 - v)); r.setAttribute('height', bx.h * v);
+      g.classList.toggle('full', v >= 1);
+    });
+  }
+  setFlow(chan) {
+    const g = this.svg.querySelector('#flowG'); let h = '';
+    for (const o of this.outs) {
+      const f = chan[o.id]; if (!f || f.n === 0) continue;
+      const p = this.path(o), w = 3 + 5 * Math.sqrt(E.num(f));
+      h += `<path d="${p.d}" fill="none" stroke="#3fe0cc" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/><path d="${p.d}" class="flowAnim" stroke-width="${Math.max(1.5, w / 3)}"/>`;
+      if (this.labels && o.type !== 'source') h += `<g class="share-tag" data-out="${o.id}" transform="translate(${p.mid.x + 16},${p.mid.y})"><rect x="-15" y="-13" width="30" height="24" rx="12" class="shb"/><text class="share-lbl" y="5" text-anchor="middle">${E.shareText(f)}</text></g>`;
+    }
+    g.innerHTML = h;
+  }
+}
+
+// ---------- animation ----------
+function animate(view, result, ms, done) {
+  const end = result.events.length ? E.num(result.events[result.events.length - 1].t) : 1;
+  const t0 = performance.now(); let stop = false, raf = 0;
+  const frame = now => {
+    if (stop) return;
+    const k = Math.min(1, (now - t0) / ms), tt = k * end;
+    const st = E.stateAt(view.b, result, tt);
+    view.setLevels(st.lvl); view.setFlow(st.chan);
+    if (k < 1) raf = requestAnimationFrame(frame); else { stop = true; done && done(); }
+  };
+  raf = requestAnimationFrame(frame);
+  return () => { if (stop) return; stop = true; cancelAnimationFrame(raf); const st = E.stateAt(view.b, result, end); view.setLevels(st.lvl); view.setFlow(st.chan); done && done(); };
+}
+const RUN_MS = 4000, ORDER_MS = 6000, SKIP_FINAL = ms => ms;
+
+// ---------- game ----------
+let day = null, G = null, view = null, skipFn = null, lastRun = null;
+const maxF = () => day.goal.kind === 'order' ? day.goal.order.length : 1;
+const firstFlask = () => E.run(day.board, [], 1).events[0].ids[0];
+const chemistsWay = () => E.solve(day.board, day.goal, day.best).sols[0] || [];
+
+function fresh() { return { v: SAVE_VERSION, date: day.date, phase: 's1-pick', pick: null, guessRight: null, plugs: [], runs: 0, failed: 0, solved: false, plugsUsed: 0, history: [], done: null }; }
+function persist() { store.set(SAVE_KEY, G); }
+
+function setPhase(p) { G.phase = p; persist(); render(); }
+function resultText(text, cls) { $('result').className = 'result ' + (cls || ''); $('result').innerHTML = text; }
+function sayLast() { // the result line for the stored state, so a reload says the same thing
+  if (G.phase === 's1-done' || G.phase === 's2-plan' && !G.history.length) { resultText(T.step1Result(day.board, E.run(day.board, [], 1), G.pick).text, G.guessRight ? 'ok' : 'bad'); }
+  else if (G.phase === 's2-plan' && G.history.length) { const h = G.history[G.history.length - 1]; resultText(T.runFailed(day.board, day.goal, E.run(day.board, h.plugs, maxF()), G.runs), 'bad'); }
+}
+function render() {
+  const b = day.board, c = $('controls');
+  $('date').textContent = T.dateLine(day.date) + ' · #' + day.number;
+  $('board').classList.toggle('pickable', G.phase === 's1-pick');
+  const hint = T.hint(day);
+  $('hint').innerHTML = G.phase === 's1-pick' && hint ? withTerms(hint) : '';
+  const s1 = G.phase.startsWith('s1');
+  $('step').textContent = T.stepTitle(s1 ? 1 : 2);
+  if (s1) {
+    $('goal').innerHTML = withTerms(T.step1Goal);
+    if (G.phase === 's1-pick') {
+      c.innerHTML = `<div class="row"><button class="btn" id="lock" type="button" ${G.pick ? '' : 'disabled'}>${L.lock}</button></div><div class="why" id="why">${G.pick ? T.step1Pick(b, G.pick) : T.step1None}</div>`;
+      $('lock').onclick = lockGuess;
+    } else if (G.phase === 's1-run') {
+      c.innerHTML = `<div class="row"><button class="btn alt" id="skip" type="button">${L.skip}</button></div>`; $('skip').onclick = () => skipFn && skipFn();
+    } else {
+      c.innerHTML = `<div class="row"><button class="btn" id="toS2" type="button">${L.toStep2}</button><button class="btn alt" id="replay" type="button">${L.replay}</button></div>`;
+      $('toS2').onclick = startStep2; $('replay').onclick = () => replay([], 1);
+    }
+  } else {
+    $('goal').innerHTML = withTerms(T.step2Goal(day));
+    const used = view.plugs.size, left = day.tray - used;
+    const tray = Array.from({ length: day.tray }, (_, i) => `<span class="cork ${i < used ? 'used' : ''}"></span>`).join('');
+    if (G.phase === 's2-plan') {
+      const why = used === 0 ? T.openWhy(b, firstFlask()) : '';
+      c.innerHTML = `<div class="tray" id="tray">${tray}<span id="trayText">${T.tray(left, day.tray)}</span></div>
+        <div class="small" id="runNo">${T.runCounter(G.runs + 1)}</div>
+        <div class="row"><button class="btn" id="go" type="button" ${used ? '' : 'disabled'}>${L.open}</button></div>${why ? `<div class="why" id="why">${why}</div>` : ''}`;
+      $('go').onclick = runStep2;
+    } else if (G.phase === 's2-run') {
+      c.innerHTML = `<div class="tray">${tray}<span>${T.tray(left, day.tray)}</span></div><div class="row"><button class="btn alt" id="skip" type="button">${L.skip}</button></div>`;
+      $('skip').onclick = () => skipFn && skipFn();
+    } else {
+      c.innerHTML = `<div class="row"><button class="btn" id="seeRes" type="button">Show result</button><button class="btn alt" id="replay" type="button">${L.replay}</button></div>`;
+      $('seeRes').onclick = showResult; $('replay').onclick = () => replay(lastPlugs(), maxF());
+    }
+  }
+  fitHits();
+}
+const fitHits = () => view && view.drawOutlets();
+const lastPlugs = () => G.solved ? G.history[G.history.length - 1].plugs : chemistsWay();
+
+function onPick(id) { if (G.phase !== 's1-pick') return; G.pick = id; view.pick = id; view.drawMarks(); persist(); render(); }
+function onPlug(id) {
+  if (G.phase !== 's2-plan') return;
+  if (view.plugs.has(id)) view.plugs.delete(id);
+  else { if (view.plugs.size >= day.tray) { resultText(T.trayFull(day.tray)); return; } view.plugs.add(id); }
+  G.plugs = [...view.plugs]; persist(); view.drawOutlets(); preview(); render();
+}
+function preview() { // the shares shown come from the engine's own flow function
+  view.setLevels({}); view.setFlow(E.preview(day.board, [...view.plugs]));
+}
+function playRun(plugs, n, done) {
+  const r = E.run(day.board, plugs, n); lastRun = { plugs, n };
+  skipFn = animate(view, r, n > 1 ? ORDER_MS : RUN_MS, () => { skipFn = null; done && done(r); });
+  return r;
+}
+function replay(plugs, n) { const keep = G.phase; view.plugs = new Set(plugs); view.drawOutlets(); G.phase = keep; playRun(plugs, n, null); }
+
+function lockGuess() {
+  const r = E.run(day.board, [], 1), f = r.events[0].ids[0];
+  G.guessRight = G.pick === f; view.labels = true;
+  G.phase = 's1-done'; persist();
+  G.phase = 's1-run'; render();
+  playRun([], 1, () => { G.phase = 's1-done'; sayLast(); render(); });
+}
+function startStep2() {
+  G.phase = 's2-plan'; persist(); enterPlan();
+}
+function enterPlan() {
+  view.labels = true; view.pick = null; view.o.plugMode = true;
+  view.target = day.goal.kind === 'first' ? day.goal.target : null; view.order = day.goal.kind === 'order' ? day.goal.order : null;
+  view.plugs = new Set(G.plugs); view.drawMarks(); view.drawOutlets(); preview();
+  resultText('', ''); sayLast(); render();
+}
+function runStep2() {
+  const plugs = [...view.plugs].sort(), g = day.goal;
+  G.runs++; G.plugs = plugs;
+  const ok = E.meetsGoal(day.board, plugs, g), r0 = E.run(day.board, plugs, maxF());
+  G.history.push({ plugs, ok, first: r0.events[0] && !r0.events[0].tie ? r0.events[0].ids[0] : null });
+  if (ok) { G.solved = true; G.plugsUsed = plugs.length; }
+  else G.failed++;
+  const lastFail = !ok && G.runs >= E.SCORE.runs;
+  G.phase = ok || lastFail ? 's2-run' : 's2-plan'; persist(); // a reload mid-run lands after the run
+  G.phase = 's2-run'; render();
+  playRun(plugs, maxF(), r => {
+    if (ok) return finish();
+    resultText(T.runFailed(day.board, g, r, G.runs), 'bad');
+    if (lastFail) return showTheWay();
+    G.phase = 's2-plan'; render(); setTimeout(() => G.phase === 's2-plan' && preview(), 1200);
+  });
+}
+function showTheWay() {
+  G.phase = 's2-run'; render();
+  setTimeout(() => {
+    const way = chemistsWay(); view.plugs = new Set(way); view.drawOutlets();
+    playRun(way, maxF(), () => finish());
+  }, 1400);
+}
+function outcome() {
+  const sc = E.score({ guessRight: G.guessRight, solved: G.solved, plugs: G.plugsUsed, best: day.best, failedRuns: G.failed });
+  const perfect = sc.total === E.SCORE.total;
+  return { sc, o: { guessRight: G.guessRight, solved: G.solved, corks: G.plugsUsed, best: day.best, runs: G.runs, failed: G.failed, perfect, goal: day.goal, history: G.history } };
+}
+function finish() {
+  const { sc, o } = outcome();
+  G.done = { score: sc.total, s1: sc.s1, s2: sc.s2, perfect: o.perfect };
+  setPhase('end'); view.o.plugMode = false; view.drawOutlets();
+  resultText(T.resultLine(o, day.board), G.solved ? 'ok' : 'bad');
+  const share = T.share(o, day.date, day.number);
+  if (window.AlembicAccount) window.AlembicAccount.finishDay(day.date, { score: sc.total, guessRight: G.guessRight, solved: G.solved, corks: G.plugsUsed, best: day.best, runs: G.runs }, share);
+  showResult();
+}
+function showResult() {
+  const d = G.done, { sc, o } = G.done.remote ? { sc: { s1: d.s1, s2: d.s2 }, o: G.done.remote } : outcome();
+  const share = T.share(o, day.date, day.number);
+  const now = new Date(), mid = new Date(now); mid.setHours(24, 0, 0, 0);
+  $('resCard').innerHTML = `<h2>${T.NAME} #${day.number}</h2><div class="big" id="resHead">${T.scoreHead(o, d.score)}</div>
+    <p class="small" id="resParts">${T.scoreParts(sc)}</p><p id="resLine">${T.resultLine(o, day.board)}</p>
+    <pre class="share" id="shareTxt"></pre>
+    <div class="row"><button class="btn" id="shareBtn" type="button">${L.share}</button><button class="btn alt" id="resClose" type="button">${L.close}</button></div>
+    <p class="small" id="next">${T.nextIn(Math.max(1, Math.round((mid - now) / 60000)))}</p>`;
+  $('shareTxt').textContent = share;
+  $('shareBtn').onclick = async () => {
+    try { if (navigator.share) { await navigator.share({ text: share }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(share); $('shareBtn').textContent = L.copied; } catch (e) { /* the text is on screen to copy by hand */ }
+  };
+  $('resClose').onclick = () => $('res').close();
+  if (!$('res').open) $('res').showModal();
+}
+
+// ---------- tooltips ----------
+document.addEventListener('click', e => {
+  const t = e.target.closest('.term'), tip = $('tip');
+  if (!t) { tip.hidden = true; return; }
+  const g = T.GLOSS.find(x => x[0] === t.dataset.term);
+  tip.innerHTML = `<b>${g[0]}.</b> ${g[1]}`; tip.hidden = false;
+  (t.closest('dialog') || document.body).appendChild(tip);
+  const r = t.getBoundingClientRect();
+  tip.style.left = Math.min(innerWidth - 270, Math.max(8, r.left)) + 'px'; tip.style.top = Math.min(innerHeight - 90, r.bottom + 6) + 'px';
+});
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('term')) { e.preventDefault(); e.target.click(); } });
+
+// ---------- rules and glossary ----------
+function openRules() {
+  $('rulesCard').innerHTML = `<h2>${L.rules}</h2><ol>${T.RULES.map(r => `<li>${r}</li>`).join('')}</ol>
+    <h3>Words on this page</h3><table class="gl">${T.GLOSS.map(g => `<tr><td>${g[0]}</td><td>${g[1]}</td></tr>`).join('')}</table>
+    <h3>Score</h3><p>${T.scoreRule}</p><p class="small">${T.onlyToday}</p>
+    <div class="nav"><span></span><div class="row"><button class="btn alt" id="rulesHow" type="button">${L.how}</button><button class="btn" id="rulesClose" type="button">${L.close}</button></div></div>`;
+  if (!$('rules').open) $('rules').showModal();
+  $('rulesClose').onclick = () => $('rules').close();
+  $('rulesHow').onclick = () => { $('rules').close(); openTutorial(0); };
+}
+
+// ---------- tutorial: the practice boards use the same engine and renderer ----------
+function openTutorial(p = 0) {
+  const f = P.facts(), pages = T.tutorial(f), pg = pages[p];
+  const fig = pg.practice ? `<div class="tb"><svg class="board" id="tutSvg"></svg></div><div class="row"><button class="btn alt" id="tutRun" type="button">${L.open}</button></div><p class="small" id="tutRes"></p>` : '';
+  $('tutCard').innerHTML = `<h2>${pg.h}</h2>${withTerms(pg.body)}${fig}<div class="nav"><div class="dots">${pages.map((_, i) => `<i class="${i === p ? 'on' : ''}"></i>`).join('')}</div><div class="row">${p ? `<button class="btn alt" id="tPrev" type="button">${L.back}</button>` : ''}<button class="btn" id="tNext" type="button">${p === pages.length - 1 ? L.start : L.next}</button></div></div>`;
+  if (!$('tut').open) $('tut').showModal();
+  $('tNext').onclick = () => { if (p === pages.length - 1) closeTut(); else openTutorial(p + 1); };
+  if (p) $('tPrev').onclick = () => openTutorial(p - 1);
+  if (pg.practice === 'a') {
+    const v = new BoardView($('tutSvg'), f.a.board, { labels: true }); v.setLevels({}); v.setFlow({});
+    $('tutRun').onclick = () => animate(v, f.a.run, 4500, () => { $('tutRes').textContent = T.practice.aDone(f); });
+  } else if (pg.practice === 'b') {
+    const bd = f.b.board;
+    const v = new BoardView($('tutSvg'), bd, { labels: true, plugMode: true, onPlug: id => { v.plugs.has(id) ? v.plugs.delete(id) : (v.plugs.clear(), v.plugs.add(id)); v.drawOutlets(); v.setFlow(E.preview(bd, [...v.plugs])); $('tutRes').textContent = v.plugs.size ? T.practice.bReady : T.practice.bNeed; } });
+    v.setFlow(E.preview(bd, [])); $('tutRes').textContent = T.practice.bNeed;
+    $('tutRun').onclick = () => { if (!v.plugs.size) { $('tutRes').textContent = T.practice.bNeed; return; } const r = E.run(bd, [...v.plugs], 1); animate(v, r, 3500, () => { $('tutRes').textContent = T.practice.bDone(bd, r.events[0].ids[0]); }); };
+  }
+}
+function closeTut() { $('tut').close(); store.set(TUT_KEY, true); }
+$('tut').addEventListener('cancel', () => store.set(TUT_KEY, true));
+$('howBtn').onclick = () => { $('rules').close(); openTutorial(0); };
+$('rulesBtn').onclick = openRules;
+addEventListener('resize', () => view && view.drawOutlets());
+
+// ---------- start up: the server picks the day ----------
+function start(p) {
+  day = p; window.__alembicToday = () => day.date;
+  const s = store.get(SAVE_KEY);
+  G = fresh();
+  if (s && s.v !== SAVE_VERSION) { $('notice').textContent = T.savedOld; $('notice').hidden = false; store.set(SAVE_KEY, null); }
+  else if (s && s.date === day.date && s.phase) G = s;
+  $('msg').hidden = true; $('game').hidden = false;
+  view = new BoardView($('board'), day.board, { onPick, onPlug });
+  view.pick = G.pick; view.labels = G.phase !== 's1-pick';
+  view.setLevels({}); view.setFlow({});
+  restoreView();
+  if (window.AlembicAccount) { window.AlembicAccount.mountAccountChip($('acct')); window.AlembicAccount.onAccountResults(adoptRemote); adoptRemote(); }
+  if (G.phase === 'end') showResult(); else if (!store.get(TUT_KEY)) openTutorial(0);
+}
+function restoreView() { // draw the board as the saved state leaves it
+  if (G.phase === 's1-run') G.phase = 's1-done';
+  if (G.phase === 's2-run') G.phase = G.done ? 'end' : (G.solved || G.runs >= E.SCORE.runs ? 'end' : 's2-plan');
+  if (G.phase === 'end' && !G.done) { const { sc, o } = outcome(); G.done = { score: sc.total, s1: sc.s1, s2: sc.s2, perfect: o.perfect }; }
+  if (G.phase === 's1-pick') { render(); return; }
+  if (G.phase === 's1-done') { view.pick = G.pick; view.labels = true; view.drawMarks(); const r = E.run(day.board, [], 1), st = E.stateAt(day.board, r, E.num(r.events[0].t)); view.setLevels(st.lvl); view.setFlow({}); sayLast(); render(); return; }
+  enterPlan();
+  if (G.phase === 'end') {
+    const plugs = G.done.remote ? [] : lastPlugs(); view.plugs = new Set(plugs); view.o.plugMode = false; view.drawOutlets();
+    const r = E.run(day.board, plugs, maxF()), st = E.stateAt(day.board, r, r.events.length ? E.num(r.events[r.events.length - 1].t) : 0); view.setLevels(st.lvl); view.setFlow({});
+    resultText(T.resultLine(outcome().o, day.board), G.solved ? 'ok' : 'bad'); render();
+  }
+}
+// Played on another device: the account holds today's result, so show it. There is no replay.
+function adoptRemote() {
+  if (!day || G.phase === 'end' || !window.AlembicAccount) return;
+  const r = window.AlembicAccount.loadResults()[day.date]; if (!r) return;
+  const sc = { s1: r.guessRight ? E.SCORE.guess : 0, s2: r.score - (r.guessRight ? E.SCORE.guess : 0) };
+  const o = { guessRight: r.guessRight, solved: r.solved, corks: r.corks, best: r.best, runs: r.runs, failed: 0, perfect: r.score === E.SCORE.total, goal: day.goal, history: [] };
+  G = { ...fresh(), phase: 'end', pick: null, guessRight: r.guessRight, solved: r.solved, plugsUsed: r.corks, runs: r.runs, done: { score: r.score, s1: sc.s1, s2: sc.s2, perfect: o.perfect, remote: o } };
+  persist(); restoreView(); showResult();
+}
+
+(async () => {
+  const msg = k => { $('msg').textContent = T.noPuzzle[k] || T.noPuzzle.error; $('msg').hidden = false; $('game').hidden = true; };
+  let d = null;
+  try { const a = await fetch('/api/day?tz=' + encodeURIComponent(myTz()), { cache: 'no-store' }); if (a.ok) d = await a.json(); } catch (e) { /* offline */ }
+  if (!d) return msg('error');
+  if (d.status !== 'ok') { if (window.AlembicAccount) window.AlembicAccount.mountAccountChip($('acct')); return msg(d.status); }
+  start(d.puzzle);
+})();
+window.__al = { get state() { return { G, day, view }; }, E, T };
+})();
+</script>
+<script src="/account.js" defer></script>
+</body>
+</html>
