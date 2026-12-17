@@ -3,7 +3,7 @@
 // The fast suite checks every sixth day and the boards that once crowded; `npm run test:slow` checks every day (ALL=1).
 const { test, done, assert, days } = require('./lib.js');
 const E = require('../src/engine.js'), Lay = require('../src/layout.js');
-const BOXES = [['1366x768', 862, 700], ['1440x900', 862, 832], ['1920x1080', 862, 1012], ['phone landscape', 488, 361], ['phone portrait', 347, 433]];
+const BOXES = [['1366x768', 862, 700], ['1440x900', 862, 832], ['1920x1080', 1182, 1012], ['phone landscape', 488, 361], ['phone portrait', 347, 433]];
 const NAMED = ['2026-12-17', '2026-12-21', '2027-10-17'];
 const D = days(), pick = process.env.ALL ? D : D.filter((d, i) => i % 6 === 0 || NAMED.includes(d.date));
 const hit = (a, b) => a.x1 < b.x2 - 0.5 && b.x1 < a.x2 - 0.5 && a.y1 < b.y2 - 0.5 && b.y1 < a.y2 - 0.5;

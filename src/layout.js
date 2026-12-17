@@ -7,12 +7,14 @@
   const E = typeof require !== 'undefined' && typeof module !== 'undefined' ? require('./engine.js') : root.AlembicEngine;
 
   const FONT_PX = 11;          // smallest on-screen size of any board label
-  const FONT_MIN = 12;         // label size in units when the board is large
+  const FONT_MIN = 12;         // label size in units when the board is large...
+  const FONT_MAX_PX = 15;      // ...but never more than this on screen
   const SPOT_PX = 23;          // the cork spot spacing we aim for, in screen pixels
   const RING_PX = 9;           // drawn radius of a cork spot ring
   const CHAR = 0.62;           // width of one character in em (bold sans, with room for the fallback font)
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const fontFor = s => clamp(Math.max(FONT_PX / s, Math.min(FONT_MIN, FONT_MAX_PX / s)), 4, 60); // label size in units for a scale
   const hit = (a, b) => a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2;
   const rect = (cx, cy, w, h) => ({ x1: cx - w / 2, x2: cx + w / 2, y1: cy - h / 2, y2: cy + h / 2 });
   const grow = (r, m) => ({ x1: r.x1 - m, x2: r.x2 + m, y1: r.y1 - m, y2: r.y2 + m });
@@ -283,7 +285,7 @@
       for (const f of [1, 1.2, 1.45, 1.75, 2.1, 2.6]) {
         const cw = base * f, leg = Math.min(cw * 0.32, Math.max(18, sq * 1.15));
         let s = 0.8;
-        for (let k = 0; k < 4; k++) { const fu = clamp(FONT_PX / s, FONT_MIN, 60), B = build(board, sq, cw, fu, { ...opts, leg }), bb = roughBox(board, B); const s2 = Math.min(box.w / bb.w, box.h / bb.h); if (Math.abs(s2 - s) < 0.005) { s = s2; break; } s = s2; }
+        for (let k = 0; k < 4; k++) { const fu = fontFor(s), B = build(board, sq, cw, fu, { ...opts, leg }), bb = roughBox(board, B); const s2 = Math.min(box.w / bb.w, box.h / bb.h); if (Math.abs(s2 - s) < 0.005) { s = s2; break; } s = s2; }
         quick.push({ sq, cw, leg, s, est: Math.min(sq * s, 26) * 2 + s * 4 + Math.min(cw * s / 4, 12) + s * cw / 40 });
       }
     }
@@ -293,7 +295,7 @@
     pick.sort((a, b) => b.est - a.est);
     let best = null, fallback = null;
     const full = q => {
-      let fu = clamp(FONT_PX / q.s, FONT_MIN, 60), L = solve(board, q.sq, q.cw, fu, box, { ...opts, leg: q.leg, scaleGuess: q.s });
+      let fu = fontFor(q.s), L = solve(board, q.sq, q.cw, fu, box, { ...opts, leg: q.leg, scaleGuess: q.s });
       // labels grow as the board shrinks; settle until they are at least FONT_PX on screen
       for (let k = 0; k < 5 && L.fu * L.scale < FONT_PX - 0.01 && L.fu < 60; k++) L = solve(board, q.sq, q.cw, Math.min(60, Math.max(L.fu + 0.2, FONT_PX / L.scale * 1.01)), box, { ...opts, leg: q.leg, scaleGuess: L.scale });
       if (L.fu * L.scale < FONT_PX - 0.01) { if (!fallback || L.scale > fallback.scale) fallback = L; return; }
