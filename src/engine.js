@@ -100,9 +100,9 @@
   // Order of floods as a flat list; a tie inside the first `n` makes the goal fail.
   function floodOrder(result) { return result.events.flatMap(e => e.ids); }
 
-  // Goal checks. goal = { kind:'first', target } | { kind:'order', order:[a,b,c] }
+  // Goal checks. goal = { kind:'target', target } | { kind:'order', order:[a,b,c] }
   function meetsGoal(board, plugs, goal) {
-    if (goal.kind === 'first') {
+    if (goal.kind === 'target') {
       const r = run(board, plugs, 1);
       const e = r.events[0];
       return !!e && !e.tie && e.ids[0] === goal.target;

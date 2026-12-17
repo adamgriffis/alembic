@@ -4,7 +4,7 @@
 // Words follow src/themes.js of the handoff: Flask, Reservoir, Side arm, Overflow spout, Cork, Y-tube, Shut tap, Trough, Chemist.
 (function (root) {
   const E = typeof require !== 'undefined' && typeof module !== 'undefined' ? require('./engine.js') : root.AlembicEngine;
-  const S = E.SCORE, MAX_RUNS = S.runs, STEPS = 2, YEAR = 1860, NAME = 'Alembic', ICON = '⚗️';
+  const S = E.SCORE, BRANCHES = 2, MAX_RUNS = S.runs, STEPS = 2, YEAR = 1860, NAME = 'Alembic', ICON = '⚗️';
 
   // ---- helpers ----
   const plural = (n, one, many) => `${n} ${n === 1 ? one : (many || one + 's')}`; // helper
@@ -21,7 +21,7 @@
   const L = {
     how: 'How to play', rules: 'Rules', lock: 'Lock in guess', open: 'Open the tap', skip: 'Skip', replay: 'Replay run',
     share: 'Share', copied: 'Copied', next: 'Next', back: 'Back', start: 'Play today', close: 'Close', toStep2: `Go to ${step(2).toLowerCase()}`,
-    signIn: 'Sign in', trough: 'trough',
+    signIn: 'Sign in', trough: 'trough', showResult: 'Show result',
   };
   const STEP_NAMES = { 1: 'Read the flow', 2: 'Set the corks' };
   const stepTitle = n => `${step(n)} of ${STEPS}: ${STEP_NAMES[n]}`;
@@ -32,10 +32,12 @@
   const names = (b, ids) => ids.map(i => b.nodes[i].name);
   const squares = n => plural(n, 'square');
   const sizeText = t => squares(t.w * t.d);
-  const shareWords = fr => { const s = E.shareText(fr); return s === '1' ? 'the whole reservoir' : `${s} of the reservoir`; };
-  const weekdayName = date => new Date(date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
-  const dateLine = date => new Date(date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
-  const dayShort = date => new Date(date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
+  const shareWords = fr => E.cmp(fr, E.F(1)) === 0 ? 'the whole reservoir' : `${E.shareText(fr)} of the reservoir`;
+  const dt = date => { const [y, m, d] = date.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d, 12)); };
+  const weekdayName = date => dt(date).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
+  const dateLine = date => dt(date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
+  const dateShort = date => dt(date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const dayShort = date => dt(date).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
   const orderText = (b, ids) => ids.map(i => b.nodes[i].name).join(', then ');
   const orderRun = (b, events) => events.map(e => names(b, e.ids).join(' and ')).join(', then ');
 
@@ -45,12 +47,12 @@
     ['Reservoir', 'Where all the liquid comes from. It sends out the same amount every moment.'],
     ['Flask', 'A glass flask on the rack. It holds liquid.'],
     ['Size', 'How many squares of liquid a flask holds before it fills up.'],
-    ['Y-tube', 'A glass fork in a tube. It splits the liquid equally between its two branches.'],
+    ['Y-tube', `A glass fork in a tube. It splits the liquid equally between its ${numWord(BRANCHES)} branches.`],
     ['Side arm', 'A tube from the wall of a flask, part way up. The number beside it is how many squares fill first. Then all new liquid leaves by the side arm.'],
     ['Overflow spout', 'A gap in the lip of a flask. Liquid leaves through it only after the flask fills up.'],
     ['Outlet', 'A Y-tube branch, a side arm or an overflow spout. Each outlet can take a cork.'],
-    ['Split', 'Two open outlets share the liquid equally.'],
-    ['Cork', `Closes one outlet. A closed outlet passes nothing. You place corks in ${step(2).toLowerCase()}.`],
+    ['Split', `${cap(numWord(BRANCHES))} open outlets share the liquid equally.`],
+    ['Cork', `Closes an outlet. A closed outlet passes nothing. You place corks in ${step(2).toLowerCase()}.`],
     ['Shut tap', 'A brass tap that was shut before you arrived. It passes nothing, and you cannot open it.'],
     ['Filled', 'Full to the lip. The chemist wants a certain flask filled first.'],
     ['Trough', 'The stone trough at the bottom. Liquid that leaves the last flasks runs into it.'],
@@ -59,12 +61,12 @@
   ];
   const RULES = [
     'The reservoir sends out liquid at a steady rate.',
-    'A Y-tube splits the liquid equally between its open branches. If you cork one branch, all the liquid goes down the other.',
+    'A Y-tube splits the liquid equally between its open branches. If you cork a branch, all the liquid goes down the other.',
     'Liquid fills a flask from the bottom up.',
     'A flask with an open side arm fills up to the arm. The number at the arm says how many squares that takes. After that, all new liquid leaves by the side arm, and the flask never fills up.',
-    'A flask with no open side arm, or a corked one, fills to the lip. Then it is filled.',
-    'A filled flask sends all new liquid out of its open overflow spouts. Two open spouts split it equally.',
-    'A cork closes one outlet. A closed outlet passes nothing. A shut tap is closed from the start, and you cannot open it.',
+    'A flask fills to the lip when its side arm is corked or it has none. Then it is filled.',
+    `A filled flask sends all new liquid out of its open overflow spouts. ${cap(numWord(BRANCHES))} open spouts split it equally.`,
+    'A cork closes an outlet. A closed outlet passes nothing. A shut tap is closed from the start, and you cannot open it.',
     `If a filled flask has no open overflow spout, new liquid runs over its edge into the ${L.trough}.`,
     `A flask fills up when it has taken in as many squares of liquid as its size. A flask of ${squares(EX.size)} on ${shareWords(E.F(1, 2))} takes ${times(2)} as long as a flask of the same size on the whole reservoir.`,
     'A tie never counts. To fill first, a flask must fill strictly before every other flask.',
@@ -74,34 +76,34 @@
 
   // ---- hints: a one-line note the day a new part shows up ----
   function hint(day) {
-    const b = day.board, dow = new Date(day.date + 'T12:00:00Z').getUTCDay();
+    const b = day.board, dow = dt(day.date).getUTCDay();
     const arms = E.outlets(b).some(o => o.type === 'drain');
     if (dow === 1 && arms) return 'New today: side arms. A flask fills up to its side arm, then passes all new liquid on. The number at the arm is how many squares fill first.';
     if (dow === 2) {
       const wide = [...new Set(E.terraces(b).map(id => E.size(b.nodes[id])).filter(s => s > 8))].sort((x, y) => x - y);
       if (wide.length) return `New today: wide flasks of ${list(wide.map(String))} squares. Count the squares, not the width.`;
     }
-    if (dow === 3 && day.goal.kind === 'first' && b.nodes[day.goal.target].drain) return "New today: the chemist's flask has its own side arm. While that arm is open, the flask can never fill up.";
+    if (dow === 3 && day.goal.kind === 'target' && b.nodes[day.goal.target].drain) return "New today: the chemist's flask has its own side arm. While that arm is open, the flask can never fill up.";
     if (dow === 4 && (b.closed || []).length) return 'New today: a shut tap. The grey brass tap on a tube is shut, and you cannot open it.';
     if (dow === 0) return 'Sunday: after a flask fills up, its liquid spills onward and changes the flow.';
     return '';
   }
 
   // ---- step 1 and step 2 ----
-  const step1Goal = `Which flask fills first? Tap one, then press ${L.lock}.`;
+  const step1Goal = `Which flask fills first? Tap a flask, then press ${L.lock}.`;
   const step1Pick = (b, id) => `Your guess: ${flask(b, id)}.`;
-  const step1None = 'Tap a flask first.';
+  const step1None = 'Tap a flask to make your guess.';
   function step2Goal(day) {
     const b = day.board, g = day.goal;
-    const how = `Tap an outlet to place a cork.${g.kind === 'first' ? ' Tap a cork to lift it.' : ''}`;
-    return g.kind === 'first'
+    const how = `Tap an outlet to place a cork.${g.kind === 'target' ? ' Tap a cork to lift it.' : ''}`;
+    return g.kind === 'target'
       ? `The chemist wants <b>${flask(b, g.target)}</b> to fill first. ${how}`
       : `The chemist wants ${plural(g.order.length, 'flask')} to fill in this order: <b>${orderText(b, g.order)}</b>. ${how}`;
   }
   const tray = (left, total) => `Corks: ${left} left of ${total}`;
   const runCounter = n => `Run ${n} of ${MAX_RUNS}`;
-  const openWhy = (b, first) => `Place at least one cork. Without changes, ${flask(b, first)} fills first.`;
-  const trayFull = total => `All ${plural(total, 'cork')} ${isAre(total)} placed. Lift one to move it.`;
+  const openWhy = (b, first) => `Place a cork. Without changes, ${flask(b, first)} fills first.`;
+  const trayFull = total => `All ${plural(total, 'cork')} ${isAre(total)} placed. Lift a cork to move it.`;
 
   // How the first flask filled, read from a run (step 1 reveal).
   function howFilled(b, run, id) {
@@ -118,7 +120,7 @@
   // A failed step 2 run: say what happened, then what is left.
   function runFailed(b, goal, run, runsUsed) {
     let why;
-    if (goal.kind === 'first') {
+    if (goal.kind === 'target') {
       const e = run.events[0];
       if (!e) why = `No flask filled. All the liquid ran into the ${L.trough}.`;
       else if (e.tie) why = `${flaskList(b, e.ids)} filled at the same moment. A tie doesn't count.`;
@@ -137,13 +139,13 @@
     if (o.perfect) return `Perfect. You read the flow and matched the chemist's best.`;
     if (o.solved) {
       const corkPart = o.corks === o.best ? `with ${plural(o.corks, 'cork')}, the same as the chemist's best` : `with ${plural(o.corks, 'cork')}. The chemist's best was ${o.best}`;
-      return `Solved ${onRun(o.runs)} ${corkPart}.` + (o.guessRight ? '' : ' Your step 1 guess missed.');
+      return `Solved ${onRun(o.runs)} ${corkPart}.` + (o.guessRight ? '' : ` Your ${step(1).toLowerCase()} guess missed.`);
     }
     const wayLine = `The chemist's way used ${plural(o.best, 'cork')}.`;
     const h = o.history || [];
     let why = '';
     if (!h.length) why = '';
-    else if (o.goal.kind === 'first') {
+    else if (o.goal.kind === 'target') {
       const firsts = h.map(x => x.first);
       if (firsts.every(f => f === firsts[0]) && firsts[0]) why = `${flask(b, firsts[0])} filled first every time. `;
       else if (firsts.every(f => !f)) why = `No flask filled in any run. `;
@@ -162,12 +164,12 @@
   const scoreParts = sc => `${step(1)}: ${sc.s1} of ${S.guess} · ${step(2)}: ${sc.s2} of ${S.solve}`;
   function nextIn(mins) { return `Next puzzle in ${Math.floor(mins / 60)} h ${mins % 60} min.`; }
   const scoreRule = `${step(1)}: ${S.guess} points for a right guess. ${step(2)}: ${S.solve} points for solving ${onRun(1)} with the chemist's best number of corks. Each extra cork costs ${S.extra} points. Each failed run costs ${S.failed} points. A solve always scores at least ${S.floor} points. A full ${S.total} shows Perfect.`;
-  const onlyToday = "Only today's puzzle is playable. A new one opens at midnight.";
+  const onlyToday = "Only today's puzzle is playable. A new puzzle opens at midnight.";
 
   // ---- messages ----
-  const noPuzzle = { before: 'The first Alembic puzzle has not opened yet.', after: 'There is no puzzle today. Come back soon.', missing: 'There is no puzzle today. Come back soon.', error: 'Today\'s puzzle did not load. Check your connection and reload the page.' };
+  const noPuzzle = { before: 'Alembic has not opened yet. Come back soon.', after: 'There is no puzzle today. Come back soon.', missing: 'There is no puzzle today. Come back soon.', error: 'Today\'s puzzle did not load. Check your connection and reload the page.' };
   const savedOld = "Alembic has changed. Today's puzzle starts fresh.";
-  const aria = { board: "Today's flasks", plugged: ', corked' };
+  const aria = { board: "Today's flasks", corked: ', corked' };
   const outLabel = (b, o) => {
     const to = o.to === 'river' ? `the ${L.trough}` : (b.nodes[o.to].kind === 'terrace' ? flask(b, o.to) : 'a Y-tube');
     if (o.type === 'drain') return `Side arm of ${flask(b, o.from)}`;
@@ -176,7 +178,7 @@
   };
 
   // ---- tutorial: f = AlembicPractice.facts() ----
-  const premise = `<p>It is ${YEAR}, and you are the night assistant in a chemist's laboratory. A glass reservoir feeds a rack of flasks through glass tubes.</p><p>Each morning the chemist needs a certain flask filled first for the day's experiment. You set the corks and taps so the liquid gets there first.</p>`;
+  const premise = `<p>It is ${YEAR}, and you are the night assistant in a chemist's laboratory. A glass reservoir feeds a rack of flasks through glass tubes.</p><p>Each morning the chemist needs a certain flask filled first for the day's experiment. You set the corks and taps so the liquid reaches the right flask ahead of the rest.</p>`;
   function tutorial(f) {
     const a = f.a, bb = f.b, tie = f.tie, ab = a.board, bbd = bb.board;
     const armNode = ab.nodes[a.armId];
@@ -195,8 +197,8 @@
     bDone: (b, id) => `${flask(b, id)} filled first.`,
   };
 
-  const api = { NAME, ICON, YEAR, STEPS, MAX_RUNS, LABELS: L, STEP_NAMES, stepTitle, step, plural, times, ordinal, isAre, cap, list, onRun, flask, flaskList, names, squares, sizeText, shareWords,
-    weekdayName, dateLine, dayShort, orderText, orderRun, GLOSS, RULES, TERMS, hint, step1Goal, step1Pick, step1None, step2Goal, tray, runCounter, openWhy, trayFull, howFilled, step1Result,
+  const api = { BRANCHES, NAME, ICON, YEAR, STEPS, MAX_RUNS, LABELS: L, STEP_NAMES, stepTitle, step, plural, times, ordinal, isAre, cap, list, onRun, flask, flaskList, names, squares, sizeText, shareWords,
+    weekdayName, dateLine, dateShort, dayShort, orderText, orderRun, GLOSS, RULES, TERMS, hint, step1Goal, step1Pick, step1None, step2Goal, tray, runCounter, openWhy, trayFull, howFilled, step1Result,
     runFailed, resultLine, label, share, scoreHead, scoreParts, nextIn, scoreRule, onlyToday, noPuzzle, savedOld, aria, outLabel, premise, tutorial, practice, EX };
   if (typeof module !== 'undefined') module.exports = api; else root.AlembicText = api;
 })(typeof window !== 'undefined' ? window : globalThis);

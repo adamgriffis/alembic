@@ -12,6 +12,8 @@ function rng(seedStr) {
 const pick = (r, a) => a[Math.floor(r() * a.length)];
 const shuffle = (r, a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 
+// The board must fit one phone screen without scrolling, so its shape is capped (the 10-flask Sunday board is the size the layout test uses).
+const MAX_COLS = 6, MAX_ROWS = 7;
 const FIRST_DAY = '2026-12-17'; // Alembic #1
 const dayNumber = date => Math.round((Date.parse(date + 'T12:00:00Z') - Date.parse(FIRST_DAY + 'T12:00:00Z')) / 86400000) + 1;
 const weekday = date => new Date(date + 'T12:00:00Z').getUTCDay();
@@ -19,12 +21,12 @@ const weekday = date => new Date(date + 'T12:00:00Z').getUTCDay();
 // Weekly ramp (spec "Weekly ramp" table).
 const SIZES = [2, 3, 4, 6, 8, 9, 12];
 const RAMP = {
-  1: { name: 'Mon', terr: [6, 6], drains: 0.6, best: [1, 1], tray: 2, sizes: [2, 3, 4, 6, 8], closed: 0, goal: 'first', decoys: 0 },
-  2: { name: 'Tue', terr: [7, 7], drains: 0.6, best: [2, 2], tray: 3, sizes: SIZES, closed: 0, goal: 'first', decoys: 1 },
-  3: { name: 'Wed', terr: [7, 8], drains: 0.6, best: [2, 2], tray: 3, sizes: SIZES, closed: 0, goal: 'first', targetDrain: true, decoys: 1 },
-  4: { name: 'Thu', terr: [8, 9], drains: 0.6, best: [2, 3], tray: 4, sizes: SIZES, closed: 1, goal: 'first', decoys: 1 },
-  5: { name: 'Fri', terr: [9, 9], drains: 0.6, best: [3, 3], tray: 4, sizes: SIZES, closed: 1, goal: 'first', decoys: 1 },
-  6: { name: 'Sat', terr: [9, 10], drains: 0.6, best: [3, 3], tray: 4, sizes: SIZES, closed: 1, goal: 'first', decoys: 1 },
+  1: { name: 'Mon', terr: [6, 6], drains: 0.6, best: [1, 1], tray: 2, sizes: [2, 3, 4, 6, 8], closed: 0, goal: 'target', decoys: 0 },
+  2: { name: 'Tue', terr: [7, 7], drains: 0.6, best: [2, 2], tray: 3, sizes: SIZES, closed: 0, goal: 'target', decoys: 1 },
+  3: { name: 'Wed', terr: [7, 8], drains: 0.6, best: [2, 2], tray: 3, sizes: SIZES, closed: 0, goal: 'target', targetDrain: true, decoys: 1 },
+  4: { name: 'Thu', terr: [8, 9], drains: 0.6, best: [2, 3], tray: 4, sizes: SIZES, closed: 1, goal: 'target', decoys: 1 },
+  5: { name: 'Fri', terr: [9, 9], drains: 0.6, best: [3, 3], tray: 4, sizes: SIZES, closed: 1, goal: 'target', decoys: 1 },
+  6: { name: 'Sat', terr: [9, 10], drains: 0.6, best: [3, 3], tray: 4, sizes: SIZES, closed: 1, goal: 'target', decoys: 1 },
   0: { name: 'Sun', terr: [10, 10], drains: 0.6, best: [3, 3], tray: 5, sizes: SIZES, closed: 1, goal: 'order', decoys: 1 },
 };
 const NAMES = E.NAMES;
@@ -80,7 +82,7 @@ function sharesOK(board) {
 function decoys(board, goal, first) {
   const found = [];
   const T = E.terraces(board), size = id => E.size(board.nodes[id]);
-  const goalIds = goal.kind === 'first' ? [goal.target] : goal.order;
+  const goalIds = goal.kind === 'target' ? [goal.target] : goal.order;
   const fork = board.nodes[board.nodes.S.out].out;
   if (fork.some(id => board.nodes[id].kind === 'terrace' && board.nodes[id].drain && id !== first && !goalIds.includes(id))) found.push('lowDrainFront');
   const { fill } = E.flows(board, new Set(board.closed || []), new Set());
@@ -89,7 +91,7 @@ function decoys(board, goal, first) {
   const evs = E.run(board, [], 2).events;
   if (evs.length >= 2 && E.num(evs[1].t) <= 1.35 * E.num(evs[0].t)) found.push('nearMiss');
   if (E.pluggable(board).some(o => { const e = E.run(board, [o.id], 1).events[0]; return e && !e.tie && e.ids[0] !== first && !goalIds.includes(e.ids[0]); })) found.push('trapCork');
-  if (goal.kind === 'first' && board.nodes[goal.target].drain) found.push('targetArm');
+  if (goal.kind === 'target' && board.nodes[goal.target].drain) found.push('targetArm');
   return found;
 }
 
@@ -104,6 +106,9 @@ function makeDay(dateStr) {
     const board = buildTree(r, n, spec);
     if (E.terraces(board).length !== n) { no('tree too deep for flask count'); continue; }
     if (!sharesOK(board)) { no('share below 1/8'); continue; }
+    E.layout(board);
+    if (board.cols > MAX_COLS) { no('board too wide for a phone screen'); continue; }
+    if (board.rows > MAX_ROWS) { no('board too tall for a phone screen'); continue; }
     const outs = E.outlets(board).map(o => o.id);
     // taps shut at the start (Thu to Sun)
     for (let i = 0; i < spec.closed; i++) { const o = pick(r, outs.filter(x => x.includes('>') && !board.closed.includes(x))); if (o) board.closed.push(o); }
@@ -121,8 +126,8 @@ function makeDay(dateStr) {
     if (!gapOK(withP.events.slice(0, maxF + 1))) { no('step 2 margin under 10%'); continue; }
     const first = none.events[0].ids[0];
     let goal;
-    if (spec.goal === 'first') {
-      goal = { kind: 'first', target: withP.events[0].ids[0] };
+    if (spec.goal === 'target') {
+      goal = { kind: 'target', target: withP.events[0].ids[0] };
       if (goal.target === first) { no('target equals step 1 answer'); continue; }
       if (spec.targetDrain && !board.nodes[goal.target].drain) { no('Wednesday target lacks its own side arm'); continue; }
     } else {
