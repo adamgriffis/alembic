@@ -2,7 +2,7 @@
   "name": "alembic",
   "version": "0.1.0",
   "private": true,
-  "description": "Alembic: a daily liquid puzzle in a chemist's laboratory. Guess which flask fills first, then cork the tubes so the chemist's flask does.",
+  "description": "Alembic: a daily flow puzzle in a chemist's laboratory. Guess which flask fills first, then cork the tubes so the chemist's flask does.",
   "engines": { "node": ">=22" },
   "scripts": {
     "build": "node scripts/build.js",
