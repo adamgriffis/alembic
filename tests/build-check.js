@@ -10,11 +10,11 @@ test('the built page holds no day of the puzzle stock', () => {
 });
 test('the built page has no day picker, review controls or timer', () => { assert(!/data-day=|Mockup|day buttons/.test(html)); assert(!/\btimer\b|\bstopwatch\b/i.test(html.replace(/<style[\s\S]*?<\/style>/, '').replace(/no timer/gi, ''))); });
 test('the account bundle, icons, manifest and art are served beside the page', () => {
-  for (const f of ['account.js', 'manifest.webmanifest', 'favicon.svg', 'icon-512.png', 'share-card.jpg', 'art/cork.png', 'art/shelf.png', 'art/reservoir.png', 'art/trough.png', 'art/bg-portrait.jpg', 'art/bg-landscape.jpg']) assert(fs.existsSync(path.join(root, 'dist', f)), f + ' missing');
+  for (const f of ['account.js', 'manifest.webmanifest', 'favicon.svg', 'icon-512.png', 'share-card.jpg', 'art/cork.png', 'art/shelf.jpg', 'art/carboy.png', 'art/trough.jpg', 'art/tag.png', 'art/bg-portrait.jpg', 'art/bg-landscape.jpg']) assert(fs.existsSync(path.join(root, 'dist', f)), f + ' missing');
 });
 test('every image the page names is in the build', () => {
   for (const m of html.matchAll(/(?:href|src)="(\/[^"]+\.(?:png|jpg|svg|webp))"/g)) assert(fs.existsSync(path.join(root, 'dist', m[1])), m[1]);
-  for (const m of html.matchAll(/A\('([^']+\.png)'\)/g)) assert(fs.existsSync(path.join(root, 'dist/art', m[1])), m[1]);
+  for (const m of html.matchAll(/A\('([^']+\.(?:png|jpg|webp))'\)/g)) assert(fs.existsSync(path.join(root, 'dist/art', m[1])), m[1]);
   for (const m of html.matchAll(/url\((\/art\/[^)]+)\)/g)) assert(fs.existsSync(path.join(root, 'dist', m[1])), m[1]);
 });
 test('no model name appears anywhere in the repo files', () => {

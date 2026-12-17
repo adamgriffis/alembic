@@ -89,42 +89,47 @@ table.gl td{border-top:1px solid var(--line);padding:6px 4px;vertical-align:top}
 table.gl td:first-child{font-weight:700;white-space:nowrap;padding-right:10px}
 .big{font-family:var(--head);font-size:34px;color:var(--teal)}
 pre.share{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;font:15px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap}
-/* board */
-.gt0{fill:none;stroke:rgba(235,248,255,.8);stroke-width:12;stroke-linejoin:round;stroke-linecap:round}
-.gt1{fill:none;stroke:rgba(30,40,50,.6);stroke-width:7;stroke-linejoin:round;stroke-linecap:round}
-.glassgrid line{stroke:#fff;stroke-opacity:.24}
-.flowAnim{fill:none;stroke:#d6fff8;stroke-dasharray:6 14;stroke-linecap:round;animation:flow .7s linear infinite}
-@keyframes flow{to{stroke-dashoffset:-20}}
+/* board: sizes come from the layout (--fu is the label size in board units) */
+.gt0{fill:none;stroke:rgba(225,243,250,.62);stroke-width:var(--tw,10px);stroke-linejoin:round;stroke-linecap:round}
+.gt1{fill:none;stroke:rgba(12,22,28,.72);stroke-width:calc(var(--tw,10px) * .55);stroke-linejoin:round;stroke-linecap:round}
+.glassgrid line{stroke:#e8fbff;stroke-opacity:.28;stroke-width:1}
+.flowAnim{fill:none;stroke:#e4fffb;stroke-linecap:round;animation:flow .7s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-40}}
 @media (prefers-reduced-motion:reduce){.flowAnim{animation:none}}
-.plq{fill:#f7edcf;stroke:#6b4a2a;stroke-width:1.5}
-.tname{font:700 16px var(--body);fill:#2b2010}
-.szb{fill:#0e7f78;stroke:#fff;stroke-width:2}
-.szt{font:700 14px var(--body);fill:#fff}
-.dtag{fill:#3b2a1a;stroke:#f6e7c4;stroke-width:1.5}
-.dnum{font:700 14px var(--body);fill:#fff}
-.shb{fill:#fff;stroke:#0e7f78;stroke-width:1.5}
-.share-lbl{font:700 15px var(--body);fill:#0a5f5a}
-.rlbl{font:700 14px var(--body);fill:#fff;paint-order:stroke;stroke:#2a1a0a;stroke-width:3px}
-.ordt{font:700 15px var(--body);fill:#3b2a00}
+.plq{fill:#f5e6bf;stroke:#7a5426;stroke-width:1.5}
+.tname{font-family:var(--body);font-weight:700;fill:#2b2010}
+.szb{fill:#0e7f78;stroke:#f5e6bf;stroke-width:1.5}
+.szt{font-family:var(--body);font-weight:700;fill:#fff}
+.dtag{fill:#2a1a0c;stroke:#e8c56a;stroke-width:1.5}
+.dnum{font-family:var(--body);font-weight:700;fill:#fff3d0}
+.shb{fill:#effffb;stroke:#0e7f78;stroke-width:1.5}
+.share-lbl{font-family:var(--body);font-weight:700;fill:#07534e}
+.rlbl{font-family:var(--body);font-weight:700;fill:#fff3d6;paint-order:stroke;stroke:#1e1208;stroke-width:3px}
+.ordt{font-family:var(--body);font-weight:700;fill:#3b2a00}
 .pickbox{fill:transparent}
 .terrace{outline:none}
 .pickable .terrace{cursor:pointer}
-.pickable .terrace:hover .pickbox,.pickable .terrace:focus .pickbox{fill:rgba(255,211,92,.22)}
-.terrace.picked .pickbox{fill:rgba(255,211,92,.3);stroke:#e8c56a;stroke-width:3}
-.terrace.full .plq{stroke:#0e7f78;stroke-width:3}
+.pickable .terrace:hover .pickbox,.pickable .terrace:focus .pickbox{fill:rgba(255,211,92,.18)}
+.terrace.picked .pickbox{fill:rgba(255,211,92,.26);stroke:#e8c56a;stroke-width:2.5}
+.terrace.full .plq{stroke:#2fe0c8;stroke-width:3}
 .hit{fill:transparent;cursor:pointer;outline:none}
-.hitring{fill:rgba(255,255,255,.4);stroke:#e8c56a;stroke-width:2.5;stroke-dasharray:4 3;pointer-events:none}
-.hit:hover+.hitring,.hit:focus+.hitring{stroke-width:4;fill:rgba(255,211,92,.45)}
-.hitring.on{fill:none;stroke:#92622f;stroke-dasharray:none}
+.hitring{fill:rgba(255,240,200,.28);stroke:#f0c75e;stroke-dasharray:3 2;pointer-events:none}
+.hit:hover+.hitring,.hit:focus+.hitring{fill:rgba(255,211,92,.5);stroke:#ffe08a}
+.hitring.on{fill:none;stroke:#7a4a1c;stroke-dasharray:none}
 @media (max-width:899px),(max-aspect-ratio:1/1){
   main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
   .panel{align-self:stretch;max-height:46vh;padding:8px 12px;gap:6px}
   .goal{font-size:15px}.btn{min-height:42px;padding:8px 14px}.hint{font-size:13px;padding:5px 8px}.result{font-size:15px;padding:6px 10px}
 }
 @media (orientation:landscape) and (max-height:520px){
-  .app{padding-top:3px;padding-bottom:3px}header{padding:1px 8px}header h1{font-size:19px}.hbtn,.chip{min-height:28px;padding:2px 10px}
-  main{grid-template-columns:minmax(0,1fr) 290px;grid-template-rows:minmax(0,1fr);margin-top:4px;gap:6px}
-  .panel{padding:6px 10px;gap:5px;max-height:100%;align-self:stretch}
+  /* a short landscape phone: the header moves to the top of the right column, so the board gets the whole height */
+  .app{display:grid;grid-template-columns:minmax(0,1fr) 290px;grid-template-rows:auto auto minmax(0,1fr);column-gap:6px;padding-top:3px;padding-bottom:3px}
+  main{display:contents}
+  header{grid-column:2;grid-row:1;flex-wrap:wrap;padding:2px 8px;gap:2px 6px}header h1{font-size:19px}.hbtn,.chip{min-height:28px;padding:2px 10px}
+  header .date{font-size:12px}header .date .long{display:none}header .date .short{display:inline}
+  .notice{grid-column:2;grid-row:2;margin-top:4px}.msg{grid-column:1/-1}
+  .boardwrap{grid-column:1;grid-row:1/-1}
+  .panel{grid-column:2;grid-row:3;margin-top:4px;padding:6px 10px;gap:5px;max-height:100%;align-self:stretch}
   .goal{font-size:14px}.btn{min-height:36px;padding:5px 12px;font-size:15px}.hint{font-size:12px;padding:4px 8px}.result{font-size:13px;padding:5px 8px}.step{font-size:12px}
 }
 </style>
@@ -159,6 +164,7 @@ pre.share{background:#fff;border:1px solid var(--line);border-radius:10px;paddin
 <div class="tip" id="tip" hidden></div>
 
 <script>/*ENGINE*/</script>
+<script>/*LAYOUT*/</script>
 <script>/*PRACTICE*/</script>
 <script>/*TEXT*/</script>
 <script>
@@ -184,90 +190,71 @@ function withTerms(text) {
 }
 
 // ---------- board renderer ----------
-// A side-on rack: each row is a shelf, glass tubes run down between shelves. The geometry is in SVG units; the SVG scales to fit the screen.
-const CW = 132, SQ = 24, PAD = 44, MAXD = 3;
+// A side-on rack: each row of flasks stands on a walnut shelf, glass tubes run down between shelves. src/layout.js picks the
+// sizes for the box the board must fit, keeps labels readable on screen and spreads the cork spots apart; this draws its result.
 const A = n => '/art/' + n;
-const pat = (id, img, w, h, fallback) => `<pattern id="${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse"><rect width="${w}" height="${h}" fill="${fallback}"/><image href="${A(img)}" width="${w}" height="${h}" preserveAspectRatio="none"/></pattern>`;
+const LY = AlembicLayout;
+const f1 = v => (+v).toFixed(1);
+const measureCtx = document.createElement('canvas').getContext('2d');
+const textW = (str, size) => { measureCtx.font = `700 ${size}px ${getComputedStyle(document.body).fontFamily}`; return measureCtx.measureText(str).width; }; // labels are sized to the font the page really has
 class BoardView {
-  constructor(svg, board, opts = {}) { const wrap = svg.parentElement, narrow = (wrap && wrap.clientWidth || innerWidth) < 640; this.CW = narrow ? 100 : CW; this.SQ = narrow ? 20 : SQ; this.svg = svg; this.b = board; this.o = opts; this.plugs = new Set(); this.pick = null; this.target = opts.target || null; this.order = opts.order || null; this.labels = !!opts.labels; this.draw(); }
-  layoutRows() { // rows with flasks are tall; rows holding only Y-tubes are short
-    const b = this.b, kind = []; for (const id of Object.keys(b.pos)) { const r = b.pos[id].y, k = b.nodes[id].kind; kind[r] = kind[r] === 'terrace' || k === 'terrace' ? 'terrace' : (kind[r] === 'spring' || k === 'spring' ? 'spring' : 'divider'); }
-    let y = PAD; this.rowG = [];
-    for (let r = 0; r < b.rows; r++) {
-      const k = kind[r] || 'divider';
-      const [pre, post] = k === 'terrace' ? [58 + MAXD * this.SQ, 40] : k === 'spring' ? [118, 30] : [58, 34];
-      this.rowG[r] = y + pre; y += pre + post;
-    }
-    this.H = y + 34;
-  }
-  ground(r) { return this.rowG[r]; }
-  xy(id) { const p = this.b.pos[id], n = this.b.nodes[id], g = this.ground(p.y); return { x: PAD + p.x * this.CW + this.CW / 2, y: n.kind === 'divider' ? g - 52 : n.kind === 'spring' ? g - 16 : g - MAXD * this.SQ }; }
-  tbox(id) { const t = this.b.nodes[id], p = this.b.pos[id]; const cx = PAD + p.x * this.CW + this.CW / 2; const w = t.w * this.SQ, h = t.d * this.SQ; const g = this.ground(p.y); return { x: cx - w / 2, y: g - h, w, h }; }
-  anchor(id) {
-    if (id === 'river') return null;
-    const n = this.b.nodes[id], { x, y } = this.xy(id);
-    if (n.kind === 'terrace') { const bx = this.tbox(id); return { x, y: bx.y - 4 }; }
-    if (n.kind === 'divider') return { x, y: y + 18 };
-    return { x, y };
-  }
-  start(o) {
-    const n = this.b.nodes[o.from], { x, y } = this.xy(o.from);
-    if (n.kind === 'spring') return { x, y: y + 6 };
-    if (n.kind === 'divider') { const i = n.out.indexOf(o.to); return { x: x + (i ? 16 : -16), y: y + 40 }; }
-    const bx = this.tbox(o.from);
-    if (o.type === 'drain') return { x: bx.x - 14, y: bx.y + bx.h - n.dh * this.SQ, side: -1 };
-    const i = n.spill.indexOf(o.to); return { x: i ? bx.x - 10 : bx.x + bx.w + 10, y: bx.y + 2, side: i ? -1 : 1 };
-  }
-  path(o) {
-    const s = this.start(o);
-    if (o.to === 'river') { const ex = s.side ? s.x + s.side * 14 : s.x; return { d: `M${s.x},${s.y} L${ex},${s.y} L${ex},${this.H - 20}`, mid: { x: ex, y: s.y + 36 }, s }; }
-    const a = this.anchor(o.to);
-    if (o.type === 'spill' || o.type === 'drain') {
-      const ex = s.x + s.side * 14, ax = a.x + s.side * 12, ty = a.y - 22;
-      return { d: `M${s.x},${s.y} L${ex},${s.y} L${ex},${ty} L${ax},${ty} L${ax},${a.y}`, mid: { x: ex, y: (s.y + ty) / 2 }, s };
-    }
-    const my = a.y - 34, leg = my - s.y;
-    return { d: `M${s.x},${s.y} L${s.x},${my} L${a.x},${my} L${a.x},${a.y}`, mid: leg >= 30 ? { x: s.x - 16 * (a.x < s.x ? 1 : -1) * 0, y: s.y + Math.min(24, leg / 2) } : { x: (s.x + a.x) / 2 - 16, y: my }, s };
+  constructor(svg, board, opts = {}) { this.svg = svg; this.b = board; this.o = opts; this.plugs = new Set(); this.pick = null; this.target = opts.target || null; this.order = opts.order || null; this.labels = !!opts.labels; this.lvl = {}; this.chan = {}; this.draw(); }
+  boxSize() { const r = this.svg.getBoundingClientRect(); return { w: Math.round(r.width) || 800, h: Math.round(r.height) || 600 }; }
+  redraw() { this.box = null; this.fit(); }
+  fit() { // a new layout when the box has changed shape: the panel grows in step 2, the window turns
+    const bx = this.boxSize(), o = this.box; if (!o || Math.abs(bx.w - o.w) > o.w * 0.03 || Math.abs(bx.h - o.h) > o.h * 0.03) { this.draw(); this.drawMarks(); this.setLevels(this.lvl); this.setFlow(this.chan); return true; } return false;
   }
   draw() {
     const b = this.b, svg = this.svg;
-    this.layoutRows(); this.W = PAD * 2 + b.cols * this.CW;
-    svg.setAttribute('viewBox', `0 0 ${this.W} ${this.H}`);
+    this.box = this.boxSize();
+    const marks = new Set([...(this.o.marks || []), ...(this.target ? [this.target] : []), ...(this.order || [])]);
+    const L = this.L = LY.layout(b, this.box, { marks, textW });
+    const v = L.view, fu = L.fu, tw = this.tubeW = Math.max(6, L.sq * 0.36);
+    svg.setAttribute('viewBox', `${f1(v.x)} ${f1(v.y)} ${f1(v.w)} ${f1(v.h)}`);
     svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
     svg.setAttribute('aria-label', T.aria.board);
-    this.outs = E.outlets(b).concat([{ id: `S>${b.nodes.S.out}`, from: 'S', to: b.nodes.S.out, type: 'source' }]);
-    let h = `<defs>${pat('pShelf', 'shelf.png', 128, 22, '#5a3a22')}${pat('pTrough', 'trough.png', 120, 30, '#8a8a82')}
-      <linearGradient id="gLiquid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ff0dc"/><stop offset="1" stop-color="#119c96"/></linearGradient>
-      <filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-opacity=".35"/></filter></defs>`;
-    for (let r = 1; r < b.rows; r++) h += `<rect x="6" y="${this.ground(r)}" width="${this.W - 12}" height="22" fill="url(#pShelf)"/>`;
-    h += `<rect x="0" y="${this.H - 30}" width="${this.W}" height="30" fill="url(#pTrough)"/><text x="${this.W - 12}" y="${this.H - 9}" text-anchor="end" class="rlbl">${T.cap(L.trough)}</text>`;
-    for (const o of this.outs) { const d = this.path(o).d; h += `<path d="${d}" class="gt0"/><path d="${d}" class="gt1"/>`; }
-    h += `<g id="flowG"></g>`;
-    const sp = this.xy('S');
-    h += `<image href="${A('reservoir.png')}" x="${sp.x - 56}" y="${sp.y - 100}" width="112" height="112" filter="url(#sh)"/><text x="${sp.x + 54}" y="${sp.y + 2}" class="rlbl">Reservoir</text>`;
+    svg.style.setProperty('--fu', fu + 'px');
+    this.outs = L.outs;
+    const sh = L.SHELF, th = L.TH;
+    let h = `<defs>
+      <pattern id="pShelf" width="${f1(sh * 17.5)}" height="${f1(sh)}" patternUnits="userSpaceOnUse" x="${f1(v.x)}"><rect width="100%" height="100%" fill="#4a2a16"/><image href="${A('shelf.jpg')}" width="${f1(sh * 17.5)}" height="${f1(sh)}" preserveAspectRatio="none"/></pattern>
+      <pattern id="pTrough" width="${f1(th * 16.1)}" height="${f1(th)}" patternUnits="userSpaceOnUse" x="${f1(v.x)}" y="${f1(L.troughY)}"><rect width="100%" height="100%" fill="#77756c"/><image href="${A('trough.jpg')}" width="${f1(th * 16.1)}" height="${f1(th)}" preserveAspectRatio="none"/></pattern>
+      <linearGradient id="gLiquid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6dfbe6"/><stop offset=".12" stop-color="#33e3cb"/><stop offset="1" stop-color="#0f9d93"/></linearGradient>
+      <linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfe9f2" stop-opacity=".22"/><stop offset=".18" stop-color="#ffffff" stop-opacity=".06"/><stop offset=".8" stop-color="#ffffff" stop-opacity=".03"/><stop offset="1" stop-color="#cfe9f2" stop-opacity=".2"/></linearGradient>
+      <radialGradient id="gBrass" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffe6a0"/><stop offset=".45" stop-color="#c9932f"/><stop offset="1" stop-color="#6e4a12"/></radialGradient>
+      <filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="${f1(fu * 0.15)}" stdDeviation="${f1(fu * 0.15)}" flood-opacity=".45"/></filter>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${f1(tw * 0.35)}"/></filter></defs>`;
+    for (let r = 0; r < b.rows; r++) if (L.kind[r] === 'terrace') h += `<rect class="shelf" x="${f1(v.x)}" y="${f1(L.ground[r])}" width="${f1(v.w)}" height="${f1(sh)}" fill="url(#pShelf)"/><rect x="${f1(v.x)}" y="${f1(L.ground[r] + sh)}" width="${f1(v.w)}" height="${f1(sh * 0.7)}" fill="#000" opacity=".22"/>`;
+    h += `<rect x="${f1(v.x)}" y="${f1(L.troughY)}" width="${f1(v.w)}" height="${f1(th)}" fill="url(#pTrough)"/><text x="${f1(v.x + v.w - 6)}" y="${f1(L.troughY + th / 2 + fu * 0.33)}" text-anchor="end" class="rlbl" style="font-size:${f1(fu * 0.9)}px">${T.cap(T.LABELS.trough)}</text>`;
+    h += `<g class="tubes" style="--tw:${f1(tw)}px">`;
+    for (const o of this.outs) { const d = LY.dStr(L.paths[o.id]); h += `<path d="${d}" class="gt0"/><path d="${d}" class="gt1"/>`; }
+    h += `</g><g id="flowG"></g><g id="shareG"></g>`;
+    const sp = L.G.S.img;
+    h += `<image href="${A('carboy.png')}" x="${f1(sp.x)}" y="${f1(sp.y)}" width="${f1(sp.w)}" height="${f1(sp.h)}" filter="url(#sh)"/><text x="${f1(sp.x + sp.w + 4)}" y="${f1(sp.y + sp.h * 0.42)}" class="rlbl" style="font-size:${f1(fu * 0.9)}px">Reservoir</text>`;
     for (const id of Object.keys(b.nodes)) if (b.nodes[id].kind === 'divider') {
-      const { x, y } = this.xy(id), d = `M${x},${y + 8} v12 M${x},${y + 20} L${x - 16},${y + 40} M${x},${y + 20} L${x + 16},${y + 40}`;
-      h += `<path d="${d}" class="gt0"/><path d="${d}" class="gt1"/><circle cx="${x}" cy="${y + 20}" r="7" fill="rgba(235,248,255,.5)" stroke="#fff" stroke-width="1.5"/>`;
+      const g = L.G[id];
+      h += `<path d="M${f1(g.x)},${f1(g.yt)} V${f1(g.yj)}" class="gt0"/><path d="M${f1(g.x)},${f1(g.yt)} V${f1(g.yj)}" class="gt1"/><circle cx="${f1(g.x)}" cy="${f1(g.yj)}" r="${f1(tw * 0.75)}" fill="url(#gBrass)" stroke="#4a300a" stroke-width="1"/>`;
     }
     h += `<g id="terrG">`;
     for (const id of E.terraces(b)) {
-      const t = b.nodes[id], bx = this.tbox(id), { x, y, w, h: ht } = bx;
+      const t = b.nodes[id], { x, y, w, h: ht } = L.G[id].box, pr = L.plaqueR[id], q = L.plq[id];
       let grid = '';
-      for (let i = 1; i < t.w; i++) grid += `<line x1="${x + i * this.SQ}" y1="${y}" x2="${x + i * this.SQ}" y2="${y + ht}"/>`;
-      for (let j = 1; j < t.d; j++) grid += `<line x1="${x}" y1="${y + j * this.SQ}" x2="${x + w}" y2="${y + j * this.SQ}"/>`;
-      const pq = this.plaque(t);
+      for (let i = 1; i < t.w; i++) grid += `<line x1="${f1(x + i * L.sq)}" y1="${f1(y)}" x2="${f1(x + i * L.sq)}" y2="${f1(y + ht)}"/>`;
+      for (let j = 1; j < t.d; j++) grid += `<line x1="${f1(x)}" y1="${f1(y + j * L.sq)}" x2="${f1(x + w)}" y2="${f1(y + j * L.sq)}"/>`;
+      const rr = Math.min(8, L.sq * 0.3);
       h += `<g class="terrace" data-id="${id}" role="button" tabindex="0" aria-label="${T.flask(b, id)}, ${T.sizeText(t)}">
-        <rect class="pickbox" x="${x - 22}" y="${y - 66}" width="${w + 44}" height="${ht + 82}" rx="12"/>
-        <rect x="${x - 3}" y="${y - 4}" width="${w + 6}" height="${ht + 8}" rx="7" fill="rgba(220,240,255,.10)"/>
-        <rect class="wlvl" x="${x}" y="${y + ht}" width="${w}" height="0" fill="url(#gLiquid)"/>
+        <rect class="pickbox" x="${f1(Math.min(x, pr.r.x1) - 6)}" y="${f1(pr.r.y1 - 4)}" width="${f1(Math.max(x + w, pr.r.x2) - Math.min(x, pr.r.x1) + 12)}" height="${f1(y + ht - pr.r.y1 + 8)}" rx="10"/>
+        <rect x="${f1(x - 2)}" y="${f1(y - 3)}" width="${f1(w + 4)}" height="${f1(ht + 5)}" rx="${f1(rr)}" fill="rgba(8,22,26,.55)"/>
+        <rect class="wlvl" x="${f1(x)}" y="${f1(y + ht)}" width="${f1(w)}" height="0" fill="url(#gLiquid)"/>
+        <rect class="meniscus" x="${f1(x)}" y="${f1(y + ht)}" width="${f1(w)}" height="0" fill="#c8fff6" opacity=".9"/>
         <g class="grid glassgrid">${grid}</g>
-        <rect x="${x - 3}" y="${y - 4}" width="${w + 6}" height="${ht + 8}" rx="7" fill="none" stroke="rgba(235,248,255,.85)" stroke-width="2.5"/>
-        <rect x="${x + 3}" y="${y + 2}" width="4" height="${ht - 4}" rx="2" fill="#fff" opacity=".35"/>
-        <rect x="${x - 7}" y="${y - 8}" width="${w + 14}" height="6" rx="3" fill="rgba(235,248,255,.9)"/>
-        <g class="plaque" transform="translate(${x + w / 2},${y - 38})">
-          <rect x="${-pq.half}" y="-14" width="${pq.half * 2}" height="26" rx="13" class="plq"/>
-          <text class="tname" x="${pq.tx}" y="5" text-anchor="middle">${t.name}</text>
-          <circle cx="${pq.bx}" cy="${pq.by}" r="12" class="szb"/><text class="szt" x="${pq.bx}" y="${pq.by + 5}" text-anchor="middle">${t.w * t.d}</text>
+        <rect x="${f1(x - 2)}" y="${f1(y - 3)}" width="${f1(w + 4)}" height="${f1(ht + 5)}" rx="${f1(rr)}" fill="url(#gGlass)" stroke="rgba(225,245,255,.9)" stroke-width="2"/>
+        <rect x="${f1(x + 3)}" y="${f1(y + 3)}" width="${f1(Math.max(2, L.sq * 0.14))}" height="${f1(Math.max(2, ht - 8))}" rx="2" fill="#fff" opacity=".4"/>
+        <rect x="${f1(x - 5)}" y="${f1(y - 6)}" width="${f1(w + 10)}" height="${f1(Math.max(4, L.sq * 0.22))}" rx="3" fill="rgba(235,248,255,.92)"/>
+        <g class="plaque" transform="translate(${f1(pr.cx)},${f1(pr.cy)})" style="font-size:${f1(fu)}px">
+          <rect x="${f1(-q.w / 2)}" y="${f1(-L.ph / 2)}" width="${f1(q.w)}" height="${f1(L.ph)}" rx="${f1(L.ph / 2)}" class="plq"/>
+          <text class="tname" x="${f1(q.nameDx)}" y="${f1(fu * 0.35)}" text-anchor="middle">${t.name}</text>
+          <circle cx="${f1(q.badgeDx)}" cy="0" r="${f1(L.br)}" class="szb"/><text class="szt" x="${f1(q.badgeDx)}" y="${f1(fu * 0.32)}" text-anchor="middle" style="font-size:${f1(fu * 0.88)}px">${t.w * t.d}</text>
         </g><g class="mark"></g></g>`;
     }
     h += `</g><g id="outG"></g>`;
@@ -275,81 +262,66 @@ class BoardView {
     this.drawOutlets(); this.drawMarks();
     svg.querySelectorAll('.terrace').forEach(g => { const f = () => this.o.onPick && this.o.onPick(g.dataset.id); g.addEventListener('click', f); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }); });
   }
-  plaque(t) { // the name plaque and the size badge; narrow boards stack the badge on the plaque's corner
-    return { half: t.name.length * 4.6 + 9, tx: 0, bx: t.name.length * 4.6 + 4, by: -13 };
-  }
-  // Name plaques and side arm numbers move a little when a shut tap or a cork would sit on them, so no label is ever covered.
-  outletRects(open) { // shut taps and corks, as rectangles
-    const rs = [];
-    for (const o of this.outs) { if (o.type === 'source') continue; const s = this.start(o), div = this.b.nodes[o.from].kind === 'divider', px = div ? s.x : s.x + (s.side || 0) * 4, py = div ? s.y + 6 : s.y;
-      if (!open.has(o.id)) rs.push({ x1: px - 12, x2: px + 12, y1: py - 9, y2: py + 9 }); else if (this.plugs.has(o.id)) rs.push({ x1: px - 13, x2: px + 13, y1: py - 19, y2: py + 15 }); }
-    return rs;
-  }
-  plaqueRect(id, dy = 0) { const bx = this.tbox(id), q = this.plaque(this.b.nodes[id]), cx = bx.x + bx.w / 2, y = bx.y - 38 + dy; return { x1: cx - q.half - 4, x2: cx + q.half + 18, y1: y - 27, y2: y + 14 }; }
-  settlePlaques(rects) { // returns how far each plaque moves, and moves it
-    const hit = (r, t) => r.x1 < t.x2 && t.x1 < r.x2 && r.y1 < t.y2 && t.y1 < r.y2, dys = {};
-    for (const id of E.terraces(this.b)) { dys[id] = 0; for (const dy of [0, 10, 16, -10, -18]) if (!rects.some(t => hit(this.plaqueRect(id, dy), t))) { dys[id] = dy; break; } }
-    this.svg.querySelectorAll('.terrace').forEach(g => { const id = g.dataset.id, bx = this.tbox(id); g.querySelector('.plaque').setAttribute('transform', `translate(${bx.x + bx.w / 2},${bx.y - 38 + dys[id]})`); });
-    return dys;
-  }
-  armTagShift(x, y, taken) { // the nearest up or down step that leaves the number clear of the labels around it
-    for (const dy of [0, 14, -14, 28, -28, 42, -42]) { const r = { x1: x - 16, x2: x + 16, y1: y + dy - 13, y2: y + dy + 11 }; if (!taken.some(t => r.x1 < t.x2 && t.x1 < r.x2 && r.y1 < t.y2 && t.y1 < r.y2)) return dy; }
-    return 0;
-  }
-  scale() { const r = this.svg.getBoundingClientRect(); return r.width && r.height ? Math.min(r.width / this.W, r.height / this.H) : 1; }
+  scale() { const r = this.svg.getBoundingClientRect(), v = this.L.view; return r.width && r.height ? Math.min(r.width / v.w, r.height / v.h) : this.L.scale; }
   drawOutlets() {
-    const g = this.svg.querySelector('#outG'); let h = '';
-    const rad = Math.max(17, Math.min(34, 22 / this.scale()));
+    const g = this.svg.querySelector('#outG'), L = this.L, fu = L.fu, ring = L.ringU; let h = '';
+    const rad = Math.max(8, 22 / this.scale());
     const open = new Set(E.pluggable(this.b).map(o => o.id));
-    const shutCork = this.outletRects(open), dys = this.settlePlaques(shutCork);
-    const taken = [...shutCork, ...E.terraces(this.b).map(id => this.plaqueRect(id, dys[id]))];
     const pts = [];
-    for (const o of this.outs) { if (o.type === 'source' || !open.has(o.id)) continue; const s = this.start(o), dv = this.b.nodes[o.from].kind === 'divider'; pts.push({ id: o.id, x: dv ? s.x : s.x + (s.side || 0) * 4, y: dv ? s.y + 6 : s.y }); }
+    for (const o of this.outs) if (o.type !== 'source' && open.has(o.id)) pts.push({ id: o.id, x: L.spots[o.id].x, y: L.spots[o.id].y });
+    for (const id of E.terraces(this.b)) { // the side arm: a brass collar on the flask wall and its number
+      const t = this.b.nodes[id]; if (!t.drain) continue;
+      const o = this.outs.find(q => q.id === `${id}.drain`), s = L.startOf(o), dt = L.dtags[id];
+      h += `<circle cx="${f1(s.x)}" cy="${f1(s.y)}" r="${f1(this.tubeW * 0.62)}" fill="url(#gBrass)" stroke="#3a2406" stroke-width="1"/>`;
+      h += `<g transform="translate(${f1(dt.x)},${f1(dt.y)})" style="font-size:${f1(fu)}px"><rect x="${f1(-dt.w / 2)}" y="${f1(-dt.h / 2)}" width="${f1(dt.w)}" height="${f1(dt.h)}" rx="${f1(dt.h * 0.3)}" class="dtag"/><text class="dnum" y="${f1(fu * 0.35)}" text-anchor="middle">${E.drainVol(t)}</text></g>`;
+    }
     for (const o of this.outs) {
       if (o.type === 'source') continue;
-      const s = this.start(o), shut = !open.has(o.id), plug = this.plugs.has(o.id);
-      const div = this.b.nodes[o.from].kind === 'divider';
-      const px = div ? s.x : s.x + (s.side || 0) * 4, py = div ? s.y + 6 : s.y;
-      if (o.type === 'drain') {
-        const t = this.b.nodes[o.from];
-        h += `<circle cx="${s.x + 14}" cy="${s.y}" r="6" fill="#1d1208" stroke="#c99a3c" stroke-width="2.5"/>`;
-        const dy = this.armTagShift(s.x - 30, s.y, taken); taken.push({ x1: s.x - 46, x2: s.x - 14, y1: s.y + dy - 13, y2: s.y + dy + 11 });
-        h += `<g transform="translate(${s.x - 30},${s.y + dy})"><rect x="-13" y="-11" width="26" height="20" rx="6" class="dtag"/><text class="dnum" y="4" text-anchor="middle">${E.drainVol(t)}</text></g>`;
+      const sp = L.spots[o.id], shut = !open.has(o.id), plug = this.plugs.has(o.id), px = sp.x, py = sp.y, rot = sp.dir === 'h' ? 90 : 0;
+      if (shut) { h += `<g transform="translate(${f1(px)},${f1(py)}) rotate(${rot})" class="shut" data-out="${o.id}"><rect x="${f1(-ring * 0.55)}" y="${f1(-ring * 0.8)}" width="${f1(ring * 1.1)}" height="${f1(ring * 1.6)}" rx="${f1(ring * 0.3)}" fill="url(#gBrass)" stroke="#3a2406" stroke-width="1.2"/><rect x="${f1(-ring * 1.1)}" y="${f1(-ring * 0.18)}" width="${f1(ring * 2.2)}" height="${f1(ring * 0.36)}" rx="${f1(ring * 0.18)}" fill="#3a2406"/></g>`; continue; }
+      if (plug) h += `<image class="corkimg" data-out="${o.id}" href="${A('cork.png')}" x="${f1(-ring * 0.5)}" y="${f1(-ring * 1.15)}" width="${f1(ring * 1.0)}" height="${f1(ring * 2.3)}" transform="translate(${f1(px)},${f1(py)}) rotate(${rot})" filter="url(#sh)"/>`;
+      if (this.o.plugMode) {
+        const me = pts.find(q => q.id === o.id); let r = rad; for (const q of pts) if (q !== me) r = Math.min(r, Math.hypot(q.x - me.x, q.y - me.y) - 0.5);
+        h += `<circle class="hit" data-out="${o.id}" cx="${f1(px)}" cy="${f1(py)}" r="${Math.max(4, r).toFixed(1)}" tabindex="0" role="button" aria-label="${T.outLabel(this.b, o)}${plug ? T.aria.corked : ''}"/><circle class="hitring ${plug ? 'on' : ''}" cx="${f1(px)}" cy="${f1(py)}" r="${f1(ring)}" style="stroke-width:${f1(ring * 0.22)}px"/>`;
       }
-      if (shut) { h += `<g transform="translate(${px},${py})" class="shut" data-out="${o.id}"><rect x="-12" y="-9" width="24" height="18" rx="3" fill="#8e8f86" stroke="#33332d" stroke-width="2"/><path d="M-7 0 h14" stroke="#e8c56a" stroke-width="3"/></g>`; continue; }
-      if (plug) h += `<image class="corkimg" data-out="${o.id}" href="${A('cork.png')}" x="${px - 13}" y="${py - 19}" width="26" height="34" filter="url(#sh)"/>`;
-      if (this.o.plugMode) h += `<circle class="hit" data-out="${o.id}" cx="${px}" cy="${py}" r="${(() => { const me = pts.find(q => q.id === o.id); let r = rad; for (const q of pts) if (q !== me) r = Math.min(r, Math.hypot(q.x - me.x, q.y - me.y) - 0.5); return Math.max(8, r).toFixed(1); })()}" tabindex="0" role="button" aria-label="${T.outLabel(this.b, o)}${plug ? T.aria.corked : ''}"/><circle class="hitring ${plug ? 'on' : ''}" cx="${px}" cy="${py}" r="12"/>`;
     }
     g.innerHTML = h;
     this.pts = pts;
     g.querySelectorAll('.hit').forEach(c => { const f = ev => { let id = c.dataset.out; const svg = g.ownerSVGElement, m = svg && svg.getScreenCTM(); if (ev && ev.clientX !== undefined && ev.detail !== 0 && m) { const q = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m.inverse()); let best = 1e9; for (const t of pts) { const d = Math.hypot(t.x - q.x, t.y - q.y); if (d < best) { best = d; id = t.id; } } } this.o.onPlug && this.o.onPlug(id); }; c.addEventListener('click', f); c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }); });
   }
   drawMarks() {
+    const L = this.L, fu = L.fu;
     this.svg.querySelectorAll('.terrace').forEach(g => {
-      const id = g.dataset.id, bx = this.tbox(id), t = this.b.nodes[id]; let h = '';
+      const id = g.dataset.id, m = L.markAt[id]; let h = '';
       g.classList.toggle('picked', this.pick === id);
-      const mx = bx.x + bx.w / 2 - this.plaque(t).half - 16, my = bx.y - 42;
-      if (this.target === id) h += `<g class="tag" transform="translate(${mx},${my - 6})" filter="url(#sh)"><path d="M-14,-12 h22 l8,12 l-8,12 h-22z" fill="#f4e6c0" stroke="#7a5a2a" stroke-width="1.5"/><circle cx="-8" cy="0" r="3" fill="#7a5a2a"/><path d="M-6,-3 h10 M-6,3 h8" stroke="#b5432f" stroke-width="2"/></g>`;
-      if (this.order) { const k = this.order.indexOf(id); if (k >= 0) h += `<g class="ord" transform="translate(${mx},${my - 2})" filter="url(#sh)"><circle r="14" fill="#e8c56a" stroke="#7a4d06" stroke-width="2"/><text y="6" text-anchor="middle" class="ordt">${k + 1}</text></g>`; }
+      if (this.target === id) { const w = fu * 2.5, hh = w * 0.365; h += `<g class="tag" filter="url(#sh)"><image href="${A('tag.png')}" x="${f1(m.x - w / 2)}" y="${f1(m.y - hh / 2)}" width="${f1(w)}" height="${f1(hh)}" transform="rotate(-8 ${f1(m.x)} ${f1(m.y)})"/></g>`; }
+      if (this.order) { const k = this.order.indexOf(id); if (k >= 0) h += `<g class="ord" transform="translate(${f1(m.x)},${f1(m.y)})" filter="url(#sh)"><circle r="${f1(fu * 0.85)}" fill="url(#gBrass)" stroke="#5a3a06" stroke-width="1.5"/><text y="${f1(fu * 0.36)}" text-anchor="middle" class="ordt" style="font-size:${f1(fu)}px">${k + 1}</text></g>`; }
       g.querySelector('.mark').innerHTML = h;
     });
   }
   setLevels(lvl) {
+    this.lvl = lvl || {};
+    const L = this.L, men = Math.max(1.5, L.sq * 0.08);
     this.svg.querySelectorAll('.terrace').forEach(g => {
-      const id = g.dataset.id, bx = this.tbox(id), r = g.querySelector('.wlvl'), v = lvl[id] || 0;
+      const id = g.dataset.id, bx = L.G[id].box, r = g.querySelector('.wlvl'), mn = g.querySelector('.meniscus'), v = this.lvl[id] || 0;
       r.setAttribute('y', bx.y + bx.h * (1 - v)); r.setAttribute('height', bx.h * v);
+      mn.setAttribute('y', bx.y + bx.h * (1 - v)); mn.setAttribute('height', v > 0 ? Math.min(men, bx.h * v) : 0);
       g.classList.toggle('full', v >= 1);
     });
   }
   setFlow(chan) {
-    const g = this.svg.querySelector('#flowG'); let h = '';
-    for (const o of this.outs) {
-      const f = chan[o.id]; if (!f || f.n === 0) continue;
-      const p = this.path(o), w = 3 + 5 * Math.sqrt(E.num(f));
-      h += `<path d="${p.d}" fill="none" stroke="#3fe0cc" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/><path d="${p.d}" class="flowAnim" stroke-width="${Math.max(1.5, w / 3)}"/>`;
-      if (this.labels && o.type !== 'source') h += `<g class="share-tag" data-out="${o.id}" transform="translate(${p.mid.x + 16},${p.mid.y})"><rect x="-15" y="-13" width="30" height="24" rx="12" class="shb"/><text class="share-lbl" y="5" text-anchor="middle">${E.shareText(f)}</text></g>`;
+    this.chan = chan || {};
+    const L = this.L, g = this.svg.querySelector('#flowG'), sg = this.svg.querySelector('#shareG'), tw = this.tubeW; let h = '', s = '';
+    const flowing = this.outs.filter(o => { const f = this.chan[o.id]; return f && f.n !== 0; });
+    for (const o of flowing) {
+      const f = this.chan[o.id], d = LY.dStr(L.paths[o.id]), w = tw * (0.3 + 0.42 * Math.sqrt(E.num(f)));
+      h += `<path d="${d}" fill="none" stroke="#3fe8d2" stroke-width="${f1(w)}" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" class="flowAnim" stroke-width="${f1(Math.max(1.2, w / 3))}" style="stroke-dasharray:${f1(tw)} ${f1(tw * 2.2)}"/>`;
     }
-    g.innerHTML = h;
+    if (this.labels) {
+      const pos = LY.placeShares(L, flowing.filter(o => o.type !== 'source').map(o => o.id));
+      for (const id of Object.keys(pos)) { const p = pos[id]; s += `<g class="share-tag" data-out="${id}" transform="translate(${f1(p.x)},${f1(p.y)})" style="font-size:${f1(L.fu)}px"><rect x="${f1(-p.w / 2)}" y="${f1(-p.h / 2)}" width="${f1(p.w)}" height="${f1(p.h)}" rx="${f1(p.h / 2)}" class="shb"/><text class="share-lbl" y="${f1(L.fu * 0.36)}" text-anchor="middle">${E.shareText(this.chan[id])}</text></g>`; }
+    }
+    g.innerHTML = h; sg.innerHTML = s;
   }
 }
 
@@ -423,7 +395,7 @@ function render() {
   }
   fitHits();
 }
-const fitHits = () => view && view.drawOutlets();
+const fitHits = () => view && (view.fit() || view.drawOutlets());
 const lastPlugs = () => G.solved ? G.history[G.history.length - 1].plugs : chemistsWay();
 
 function onPick(id) { if (G.phase !== 's1-pick') return; G.pick = id; view.pick = id; view.drawMarks(); persist(); render(); }
@@ -560,7 +532,8 @@ function closeTut() { $('tut').close(); store.set(TUT_KEY, true); }
 $('tut').addEventListener('cancel', () => store.set(TUT_KEY, true));
 $('howBtn').onclick = () => { $('rules').close(); openTutorial(0); };
 $('rulesBtn').onclick = openRules;
-addEventListener('resize', () => view && view.drawOutlets());
+addEventListener('resize', () => view && (view.fit() || view.drawOutlets()));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => view && view.redraw()); // the web font is narrower or wider than the fallback
 
 // ---------- start up: the server picks the day ----------
 function start(p) {

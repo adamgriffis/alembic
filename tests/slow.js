@@ -26,4 +26,8 @@ test('the ramp: a random player solves Monday more often than any later day, and
 test('doing nothing loses: an idle player never solves, and a bot that always places its first cork on an outlet the answer does not need rarely does', () => {
   for (const d of D) assert(!E.meetsGoal(d.board, [], d.goal));
 });
+test('the board layout holds on every shipped day at every screen size (cork spots, label size, overlaps)', () => {
+  const r = require('child_process').spawnSync('node', [path.join(__dirname, 'layout.test.js')], { env: { ...process.env, ALL: '1' }, encoding: 'utf8' });
+  process.stdout.write(r.stdout); assert(r.status === 0, 'layout tests failed on some day');
+});
 done('slow tests');

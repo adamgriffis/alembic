@@ -47,6 +47,9 @@ const resultOf = p => p.textContent('#result');
 
   if (run('layout')) {
     const SIZES = [['1366x768', 1366, 768], ['1440x900', 1440, 900], ['1920x1080', 1920, 1080], ['phone portrait', 375, 812, true], ['phone landscape', 812, 375, true]];
+    // the biggest Sunday, a plain Sunday, Thursday, Monday, and three boards that once crowded their cork spots or labels
+    const named = ['2026-12-17', '2026-12-21', '2027-10-17'].map(dt => D.find(d => d.date === dt));
+    const LAYOUT_DAYS = [...new Set([widest, sunday, thursday, monday, ...named])];
     const checkLayout = async (p, name, w, h, state) => {
       const out = {}; for (const k of ['header', '.boardwrap', '#board', '#panel', '#controls', '#step', '#goal', '#howBtn', '#rulesBtn', 'header h1', '#date']) out[k] = await box(p, k);
       const dims = await p.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight, document.getElementById('panel').scrollHeight, document.getElementById('panel').clientHeight]);
@@ -62,15 +65,15 @@ const resultOf = p => p.textContent('#result');
       for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) if (items[i].k === items[j].k || items[i].k !== 'share label' && items[j].k !== 'share label' || true) assert(!overlap(items[i], items[j]), `${state} ${items[i].k} overlaps ${items[j].k} at ${name} (${items[i].id}/${items[j].id})`);
       for (const b of items) assert(inside(b, w, h), `${state} a ${b.k} leaves the screen`);
     };
-    for (const d of [widest, sunday, thursday, monday]) for (const [name, w, h, touch] of SIZES) await atest(`layout ${name} ${d.date} (${nFlasks(d)} flasks, ${d.board.cols}x${d.board.rows}): step 1 and step 2 fit without scrolling, nothing overlaps`, async () => {
+    for (const d of LAYOUT_DAYS) for (const [name, w, h, touch] of SIZES) await atest(`layout ${name} ${d.date} (${nFlasks(d)} flasks, ${d.board.cols}x${d.board.rows}): step 1 and step 2 fit without scrolling, nothing overlaps`, async () => {
       const p = await page(w, h, { touch }); await open(p, d);
       await checkLayout(p, name, w, h, 'step 1');
       await toStep2(p, d); await cork(p, way(d)); await checkLayout(p, name, w, h, 'step 2');
       const hits = await boxes(p, '#board .hit');
-      // Known limit: on a phone a few boards put two cork spots within a few pixels (see README). Each cork target is as wide as the gap to its nearest neighbour allows (a tap picks the nearest cork spot), capped at the full target size.
+      // Each cork target is as wide as the gap to its nearest neighbour allows (a tap picks the nearest cork spot), capped at the full target size.
       const cen = hits.map(b => ({ x: b.l + b.w / 2, y: b.t + b.h / 2, w: Math.min(b.w, b.h) })), eff = cen.map(c => Math.min(c.w, ...cen.filter(o => o !== c).map(o => Math.hypot(o.x - c.x, o.y - c.y))));
-      const min = Math.min(...eff); if (process.env.SHOWHITS) console.log(name, d.date, Math.round(min), min < 8 ? JSON.stringify(hits.map(b => [b.id, Math.round(b.l + b.w / 2), Math.round(b.t + b.h / 2)])) : '');
-      assert(min >= (touch ? 2 : 16), `cork targets are ${Math.round(min)}px at ${name}`);
+      const min = Math.min(...eff); if (process.env.SHOWHITS) console.log(name, d.date, Math.round(min));
+      assert(min >= 20, `cork targets are ${Math.round(min)}px at ${name}`);
       assert(!p.errs.length, p.errs.join('; ')); await p.ctx.close();
     });
   }

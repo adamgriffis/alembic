@@ -8,7 +8,7 @@ fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(dist, { recursive: true });
 const copyDir = (from, to) => { fs.mkdirSync(to, { recursive: true }); for (const e of fs.readdirSync(from, { withFileTypes: true })) { const a = path.join(from, e.name), b = path.join(to, e.name); e.isDirectory() ? copyDir(a, b) : fs.copyFileSync(a, b); } };
 if (fs.existsSync(path.join(root, 'public'))) copyDir(path.join(root, 'public'), dist);
-const html = read('src/page.html').replace('/*ENGINE*/', () => read('src/engine.js')).replace('/*PRACTICE*/', () => read('src/practice.js')).replace('/*TEXT*/', () => read('src/text.js'));
+const html = read('src/page.html').replace('/*ENGINE*/', () => read('src/engine.js')).replace('/*LAYOUT*/', () => read('src/layout.js')).replace('/*PRACTICE*/', () => read('src/practice.js')).replace('/*TEXT*/', () => read('src/text.js'));
 fs.writeFileSync(path.join(dist, 'index.html'), html);
 require('esbuild').buildSync({
   entryPoints: [path.join(root, 'src/account.mjs')], bundle: true, minify: true, format: 'iife', target: 'es2019', outfile: path.join(dist, 'account.js'), logLevel: 'warning',

@@ -7,5 +7,6 @@ ok = run('engine.test.js') && ok;
 ok = run('data.test.js') && ok;
 ok = run('server.test.js') && ok;
 ok = run('art.test.js') && ok;
+ok = run('layout.test.js') && ok;
 if (!process.env.SKIP_BROWSER) { ok = run('build-check.js') && ok; ok = run('browser.js') && ok; }
 process.exit(ok ? 0 : 1);
