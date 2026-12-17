@@ -15,4 +15,4 @@ convert $S/share-bg.jpg -resize 1200x800^ -gravity north -crop 1200x630+0+40 +re
   \( -size 1200x630 xc:none -fill 'rgba(20,10,4,0.55)' -draw 'roundrectangle 520,190 1150,440 28,28' -blur 0x6 \) -composite \
   -font Caladea-Bold -pointsize 118 -fill 'rgba(0,0,0,0.6)' -gravity northwest -annotate +568+212 'Alembic' \
   -fill '#f3d98f' -annotate +564+206 'Alembic' \
-  -font DejaVu-Sans -pointsize 38 -fill '#bff3ea' -annotate +570+350 'A daily liquid puzzle' -strip -interlace Plane -quality 84 $P/share-card.jpg
+  -font DejaVu-Sans -pointsize 38 -fill '#bff3ea' -annotate +570+350 'A daily flow puzzle' -strip -interlace Plane -quality 84 $P/share-card.jpg

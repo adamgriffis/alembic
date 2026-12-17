@@ -1,6 +1,6 @@
 # Alembic
 
-A daily liquid puzzle at https://alembic.adamgriffis.me. A chemist's bench has flasks joined by tubes. Step 1: guess which flask fills first. Step 2: cork the tubes so the chemist's flask fills first, using as few corks as you can. Standalone site with Griffis login and the Daily Games Tracker. Not in the Curiosity Cabinet. The Griffis Daily Games app listing is not part of this repo.
+A daily flow puzzle at https://alembic.adamgriffis.me. A chemist's bench has flasks joined by tubes. Step 1: guess which flask fills first. Step 2: cork the tubes so the chemist's flask fills first, using as few corks as you can. Standalone site with Griffis login and the Daily Games Tracker. Not in the Curiosity Cabinet. The Griffis Daily Games app listing is not part of this repo.
 
 Spec and mockup: the handoff repo's `alembic/spec.md` and `mockup.html`. Where they differ, the spec wins (see "Spec notes").
 
