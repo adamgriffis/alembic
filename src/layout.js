@@ -215,9 +215,12 @@
       const n = nodes[id]; if (!n.drain) continue;
       const o = L.outs.find(q => q.id === `${id}.drain`), s = L.startOf(o), txt = String(E.drainVol(n)), w = tagW(txt);
       let best = null;
-      for (const dy of [0, -1, 1, -2, 2, -3, 3, -4, 4]) for (const dx of [0, 1, 2, 3]) {
-        const cx = s.x + s.side * (w / 2 + 4 + dx * L.fu * 0.8), cy = s.y + dy * tagH * 0.75, r = rect(cx, cy, w, tagH);
-        if (!taken.some(t => hit(r, t)) && !spotR.some(t => hit(r, t))) { best = { cx, cy, w, r }; break; }
+      // the first free place, nearest the arm first (a break inside the inner loop alone let later, farther places win)
+      for (const dy of [0, -1, 1, -2, 2, -3, 3, -4, 4]) {
+        for (const dx of [0, 1, 2, 3]) {
+          const cx = s.x + s.side * (w / 2 + 4 + dx * L.fu * 0.8), cy = s.y + dy * tagH * 0.75, r = rect(cx, cy, w, tagH);
+          if (!taken.some(t => hit(r, t)) && !spotR.some(t => hit(r, t))) { best = { cx, cy, w, r }; break; }
+        }
         if (best) break;
       }
       if (!best) { const cx = s.x + s.side * (w / 2 + 4); best = { cx, cy: s.y, w, r: rect(cx, s.y, w, tagH), clash: true }; }

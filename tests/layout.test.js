@@ -40,4 +40,20 @@ test('every tube has a path from its outlet to its target, and the flasks keep t
     for (const id of E.terraces(d.board)) { const b = L.G[id].box, t = d.board.nodes[id]; assert(Math.abs(b.w - t.w * L.sq) < 0.01 && Math.abs(b.h - t.d * L.sq) < 0.01, id); }
   }
 });
+// The side arm number belongs at its arm: the rules say "the number at the arm". It may step aside for the arm's own
+// cork spot and the plaques, but never slide along the tube away from the flask.
+test('side arm numbers sit beside their arms', () => {
+  let n = 0, near = 0;
+  for (const [name, w, h] of BOXES) for (const d of pick) {
+    const L = Lay.layout(d.board, { w, h }, { marks: marks(d) });
+    for (const id of Object.keys(L.dtags)) {
+      const t = L.dtags[id], o = L.outs.find(q => q.id === `${id}.drain`), s = L.startOf(o);
+      const gap = Math.hypot(Math.max(0, Math.abs(t.x - s.x) - t.w / 2), Math.max(0, Math.abs(t.y - s.y) - t.h / 2)) / L.fu;
+      assert(gap <= 4.5, `${d.date} at ${name}: the number of ${id}'s side arm is ${gap.toFixed(1)} font heights from the arm`);
+      n++; if (gap <= 2.5) near++;
+    }
+  }
+  // Crowded phone boards may push a few out; the old search put three in four more than 2.5 font heights down the tube.
+  assert(n > 0 && near / n >= 0.95, `only ${near} of ${n} side arm numbers are within 2.5 font heights of their arm`);
+});
 done('layout tests');

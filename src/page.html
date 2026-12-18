@@ -92,6 +92,8 @@ pre.share{background:#fff;border:1px solid var(--line);border-radius:10px;paddin
 /* board: sizes come from the layout (--fu is the label size in board units) */
 .gt0{fill:none;stroke:rgba(225,243,250,.62);stroke-width:var(--tw,10px);stroke-linejoin:round;stroke-linecap:round}
 .gt1{fill:none;stroke:rgba(12,22,28,.72);stroke-width:calc(var(--tw,10px) * .55);stroke-linejoin:round;stroke-linecap:round}
+.gshut{fill:none;stroke:rgba(20,10,6,.78);stroke-width:calc(var(--tw,10px) * 1.05);stroke-linejoin:round;stroke-linecap:round}
+.gshut2{fill:none;stroke:#c0392b;stroke-width:calc(var(--tw,10px) * .3);stroke-dasharray:calc(var(--tw,10px) * .6) calc(var(--tw,10px) * .9);stroke-linejoin:round;opacity:.85}
 .glassgrid line{stroke:#e8fbff;stroke-opacity:.28;stroke-width:1}
 .flowAnim{fill:none;stroke:#e4fffb;stroke-linecap:round;animation:flow .7s linear infinite}
 @keyframes flow{to{stroke-dashoffset:-40}}
@@ -227,7 +229,8 @@ class BoardView {
     for (let r = 0; r < b.rows; r++) if (L.kind[r] === 'terrace') h += `<rect class="shelf" x="${f1(v.x)}" y="${f1(L.ground[r])}" width="${f1(v.w)}" height="${f1(sh)}" fill="url(#pShelf)"/><rect x="${f1(v.x)}" y="${f1(L.ground[r] + sh)}" width="${f1(v.w)}" height="${f1(sh * 0.7)}" fill="#000" opacity=".22"/>`;
     h += `<rect x="${f1(v.x)}" y="${f1(L.troughY)}" width="${f1(v.w)}" height="${f1(th)}" fill="url(#pTrough)"/><text x="${f1(v.x + v.w - 6)}" y="${f1(L.troughY + th / 2 + fu * 0.33)}" text-anchor="end" class="rlbl" style="font-size:${f1(fu * 0.9)}px">${T.cap(T.LABELS.trough)}</text>`;
     h += `<g class="tubes" style="--tw:${f1(tw)}px">`;
-    for (const o of this.outs) { const d = LY.dStr(L.paths[o.id]); h += `<path d="${d}" class="gt0"/><path d="${d}" class="gt1"/>`; }
+    const shutIds = new Set(b.closed || []);
+    for (const o of this.outs) { const d = LY.dStr(L.paths[o.id]); h += `<path d="${d}" class="gt0"/><path d="${d}" class="gt1"/>`; if (shutIds.has(o.id)) h += `<path d="${d}" class="gshut" data-shut="${o.id}"/><path d="${d}" class="gshut2"/>`; }
     h += `</g><g id="flowG"></g><g id="shareG"></g>`;
     const sp = L.G.S.img;
     h += `<image href="${A('carboy.png')}" x="${f1(sp.x)}" y="${f1(sp.y)}" width="${f1(sp.w)}" height="${f1(sp.h)}" filter="url(#sh)"/><text x="${f1(sp.x + sp.w + 4)}" y="${f1(sp.y + sp.h * 0.42)}" class="rlbl" style="font-size:${f1(fu * 0.9)}px">Reservoir</text>`;
@@ -278,7 +281,7 @@ class BoardView {
     for (const o of this.outs) {
       if (o.type === 'source') continue;
       const sp = L.spots[o.id], shut = !open.has(o.id), plug = this.plugs.has(o.id), px = sp.x, py = sp.y, rot = sp.dir === 'h' ? 90 : 0;
-      if (shut) { h += `<g transform="translate(${f1(px)},${f1(py)}) rotate(${rot})" class="shut" data-out="${o.id}"><rect x="${f1(-ring * 0.55)}" y="${f1(-ring * 0.8)}" width="${f1(ring * 1.1)}" height="${f1(ring * 1.6)}" rx="${f1(ring * 0.3)}" fill="#8e8f86" stroke="#2e2e28" stroke-width="1.2"/><rect x="${f1(-ring * 1.1)}" y="${f1(-ring * 0.2)}" width="${f1(ring * 2.2)}" height="${f1(ring * 0.4)}" rx="${f1(ring * 0.2)}" fill="url(#gBrass)" stroke="#3a2406" stroke-width=".8"/></g>`; continue; }
+      if (shut) { const R = ring * 1.05; h += `<g transform="translate(${f1(px)},${f1(py)}) rotate(${rot})" class="shut" data-out="${o.id}" filter="url(#sh)"><circle r="${f1(R)}" fill="#c0392b" stroke="#fff3e6" stroke-width="${f1(Math.max(1.2, R * 0.16))}"/><rect x="${f1(-R * 0.62)}" y="${f1(-R * 0.17)}" width="${f1(R * 1.24)}" height="${f1(R * 0.34)}" rx="${f1(R * 0.1)}" fill="#fff"/></g>`; continue; }
       if (plug) h += `<image class="corkimg" data-out="${o.id}" href="${A('cork.png')}" x="${f1(-ring * 0.5)}" y="${f1(-ring * 1.15)}" width="${f1(ring * 1.0)}" height="${f1(ring * 2.3)}" transform="translate(${f1(px)},${f1(py)}) rotate(${rot})" filter="url(#sh)"/>`;
       if (this.o.plugMode) {
         const me = pts.find(q => q.id === o.id); let r = rad; for (const q of pts) if (q !== me) r = Math.min(r, Math.hypot(q.x - me.x, q.y - me.y) - 0.5);
