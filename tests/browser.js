@@ -79,6 +79,14 @@ const resultOf = p => p.textContent('#result');
   }
 
   if (run('play')) {
+    await atest('a double tap never zooms the page on a phone', async () => {
+      const p = await page(844, 390, { touch: true }); await open(p, D[0]);
+      const r = await p.evaluate(() => {
+        const e = new MouseEvent('dblclick', { bubbles: true, cancelable: true }); document.body.dispatchEvent(e);
+        return { ta: getComputedStyle(document.documentElement).touchAction, prevented: e.defaultPrevented };
+      });
+      eq(r.ta, 'manipulation'); assert(r.prevented, 'a double click is not cancelled'); assert(!p.errs.length, p.errs.join('; ')); await p.ctx.close();
+    });
     await atest('the first visit opens the tutorial with the premise before any rule, and a reload does not repeat it', async () => {
       const p = await page(1366, 768, { seen: false }); await open(p, monday);
       await p.waitForSelector('#tut[open]'); eq(await p.textContent('#tutCard h2'), 'Welcome to Alembic'); const t0 = await p.textContent('#tutCard'); assert(t0.includes('chemist') && t0.includes('reservoir') && t0.includes('flasks'));
@@ -231,7 +239,7 @@ const resultOf = p => p.textContent('#result');
       const d = sunday, p = await page(1366, 768, { seen: false }); await open(p, d); await p.waitForSelector('#tut[open]'); await p.keyboard.press('Escape');
       await pickFlask(p, answer(d)); await p.click('#lock'); await p.waitForSelector('#skip'); await p.click('#skip'); await p.waitForSelector('#toS2'); await p.click('#toS2');
       await cork(p, way(d)); await p.click('#go'); await p.click('#skip'); await p.waitForSelector('#res[open]');
-      const share = await p.textContent('#shareTxt'); assert(share.startsWith(`Alembic #${d.number} · Sun`), share); assert(share.endsWith('⚗️⚗️⚗️ Perfect'), share); eq(share.split('\n').length, 4);
+      const share = await p.textContent('#shareTxt'); assert(share.startsWith(`Alembic #${d.number} · Sun`), share); assert(share.endsWith('⚗️⚗️⚗️ Perfect\n' + T.ADDRESS), share); eq(share.split('\n').length, 5);
       eq(await p.textContent('#resHead'), 'Perfect'); await p.reload(); await p.waitForSelector('#res[open]'); eq(await p.textContent('#shareTxt'), share); assert(!p.errs.length, p.errs.join('; ')); await p.ctx.close();
     });
     await atest('every weekday plays through to a solved end card with the chemist\'s best', async () => {

@@ -4,7 +4,7 @@
 // Words follow src/themes.js of the handoff: Flask, Reservoir, Side arm, Overflow spout, Cork, Y-tube, Shut tap, Trough, Chemist.
 (function (root) {
   const E = typeof require !== 'undefined' && typeof module !== 'undefined' ? require('./engine.js') : root.AlembicEngine;
-  const S = E.SCORE, BRANCHES = 2, MAX_RUNS = S.runs, STEPS = 2, YEAR = 1860, NAME = 'Alembic', ICON = '⚗️';
+  const S = E.SCORE, BRANCHES = 2, MAX_RUNS = S.runs, STEPS = 2, YEAR = 1860, NAME = 'Alembic', ICON = '⚗️', ADDRESS = 'alembic.adamgriffis.me';
 
   // ---- helpers ----
   const plural = (n, one, many) => `${n} ${n === 1 ? one : (many || one + 's')}`; // helper
@@ -158,7 +158,7 @@
     const corkLine = !o.solved ? `Runs ${o.runs} of ${MAX_RUNS} · chemist best ${o.best}`
       : o.perfect ? `Corks ${o.corks} · run ${o.runs} of ${MAX_RUNS}`
         : `Corks ${o.corks} · chemist best ${o.best} · run ${o.runs} of ${MAX_RUNS}`;
-    return `${NAME} #${number} · ${dayShort(date)}\n${STEP_NAMES[1]} 💧${o.guessRight ? '✅' : '❌'}\n${corkLine}\n${ICON.repeat(o.perfect ? 3 : o.solved ? 2 : 1)} ${label(o)}`;
+    return `${NAME} #${number} · ${dayShort(date)}\n${STEP_NAMES[1]} 💧${o.guessRight ? '✅' : '❌'}\n${corkLine}\n${ICON.repeat(o.perfect ? 3 : o.solved ? 2 : 1)} ${label(o)}\n${ADDRESS}`;
   }
   const scoreHead = (o, total) => o.perfect ? 'Perfect' : `${total} / ${S.total}`;
   const scoreParts = sc => `${step(1)}: ${sc.s1} of ${S.guess} · ${step(2)}: ${sc.s2} of ${S.solve}`;
@@ -197,7 +197,7 @@
     bDone: (b, id) => `${flask(b, id)} filled first.`,
   };
 
-  const api = { BRANCHES, NAME, ICON, YEAR, STEPS, MAX_RUNS, LABELS: L, STEP_NAMES, stepTitle, step, plural, times, ordinal, isAre, cap, list, onRun, flask, flaskList, names, squares, sizeText, shareWords,
+  const api = { BRANCHES, NAME, ICON, ADDRESS, YEAR, STEPS, MAX_RUNS, LABELS: L, STEP_NAMES, stepTitle, step, plural, times, ordinal, isAre, cap, list, onRun, flask, flaskList, names, squares, sizeText, shareWords,
     weekdayName, dateLine, dateShort, dayShort, orderText, orderRun, GLOSS, RULES, TERMS, hint, step1Goal, step1Pick, step1None, step2Goal, tray, runCounter, openWhy, trayFull, howFilled, step1Result,
     runFailed, resultLine, label, share, scoreHead, scoreParts, nextIn, scoreRule, onlyToday, noPuzzle, savedOld, aria, outLabel, premise, tutorial, practice, EX };
   if (typeof module !== 'undefined') module.exports = api; else root.AlembicText = api;

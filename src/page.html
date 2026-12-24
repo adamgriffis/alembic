@@ -31,6 +31,7 @@
   --r:14px;--body:"Atkinson Hyperlegible",system-ui,sans-serif;--head:"Fraunces",Georgia,serif}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
+html{touch-action:manipulation}
 body{font-family:var(--body);color:var(--ink);background:#241409 url(/art/bg-portrait.jpg) center/cover no-repeat fixed;overflow-x:hidden}
 @media (min-aspect-ratio:1/1){body{background-image:url(/art/bg-landscape.jpg)}}
 button{font:inherit;cursor:pointer}
@@ -491,6 +492,8 @@ function showResult() {
 }
 
 // ---------- tooltips ----------
+// A double tap or double click never zooms the page (iOS ignores touch-action on some views).
+document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 document.addEventListener('click', e => {
   const t = e.target.closest('.term'), tip = $('tip');
   if (!t) { tip.hidden = true; return; }

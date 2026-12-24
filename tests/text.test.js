@@ -131,9 +131,9 @@ test('the result line follows the outcome: perfect, solved, solved with spare co
 });
 test('the share card has the spec shape and no fact', () => {
   const n = 12, date = '2026-12-31'; // a Thursday
-  eq(T.share(O({ perfect: true }), date, n), 'Alembic #12 · Thu\nRead the flow 💧✅\nCorks 2 · run 1 of 3\n⚗️⚗️⚗️ Perfect');
-  eq(T.share(O({ corks: 3, runs: 2 }), date, n), 'Alembic #12 · Thu\nRead the flow 💧✅\nCorks 3 · chemist best 2 · run 2 of 3\n⚗️⚗️ Solved');
-  eq(T.share(O({ solved: false, runs: 3, guessRight: false }), date, n), 'Alembic #12 · Thu\nRead the flow 💧❌\nRuns 3 of 3 · chemist best 2\n⚗️ Not solved');
+  eq(T.share(O({ perfect: true }), date, n), 'Alembic #12 · Thu\nRead the flow 💧✅\nCorks 2 · run 1 of 3\n⚗️⚗️⚗️ Perfect\nalembic.adamgriffis.me');
+  eq(T.share(O({ corks: 3, runs: 2 }), date, n), 'Alembic #12 · Thu\nRead the flow 💧✅\nCorks 3 · chemist best 2 · run 2 of 3\n⚗️⚗️ Solved\nalembic.adamgriffis.me');
+  eq(T.share(O({ solved: false, runs: 3, guessRight: false }), date, n), 'Alembic #12 · Thu\nRead the flow 💧❌\nRuns 3 of 3 · chemist best 2\n⚗️ Not solved\nalembic.adamgriffis.me');
   assert(!/\b(did you know|fact|trivia)\b/i.test(src));
 });
 test('score head shows only Perfect when the score is perfect', () => {
