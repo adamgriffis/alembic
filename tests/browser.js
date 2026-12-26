@@ -12,7 +12,7 @@ const SAVE_VERSION = +PAGE.match(/SAVE_VERSION = (\d+)/)[1], L = T.LABELS;
 const PORT = 5392, URL = 'http://localhost:' + PORT + '/';
 const dowOf = d => new Date(d.date + 'T12:00:00Z').getUTCDay();
 const nFlasks = d => E.terraces(d.board).length;
-const sundays = D.filter(d => dowOf(d) === 0), sunday = sundays[0], monday = D.find(d => dowOf(d) === 1), thursday = D.find(d => dowOf(d) === 4);
+const sundays = D.filter(d => dowOf(d) === 0), sunday = sundays[0], monday = D.find(d => dowOf(d) === 1), thursday = D.find(d => dowOf(d) === 4), saturday = D.find(d => dowOf(d) === 6), longDate = D.find(d => d.date === '2027-12-29'); // Wednesday, December 29 with a three-digit number: the widest header
 const widest = D.filter(d => dowOf(d) === 0).sort((a, b) => b.board.cols * b.board.rows - a.board.cols * a.board.rows)[0]; // the biggest Sunday board
 const setNow = d => { process.env.ALEMBIC_NOW = d.date + 'T15:00:00Z'; };
 let browser;
@@ -21,9 +21,25 @@ async function page(vw, vh, opts = {}) {
   const p = await ctx.newPage(); p.errs = [];
   p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|fonts\.g/.test(m.text())) p.errs.push(m.text()); });
   await p.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+  await p.route(/play\.adamgriffis\.me/, r => opts.feedback === false ? r.abort() : r.fulfill({ contentType: 'text/javascript', body: 'window.GriffisFeedback = { init(o) { this.o = o; }, open() { window.__fb = { app: this.o.app, context: this.o.context(), menuShut: document.getElementById("menu").hidden }; } };' }));
+  if (opts.account) await fakeAccount(p, opts.account);
   if (opts.seen !== false) await p.addInitScript(() => { try { if (!localStorage.getItem('alembic.tutorialSeen')) localStorage.setItem('alembic.tutorialSeen', 'true'); } catch (e) {} });
   if (opts.init) await p.addInitScript(opts.init);
   p.ctx = ctx; return p;
+}
+// The real account bundle, built with a made-up project, and that project's answers. `username` null is a signed-out visitor.
+const AVATAR = fs.readFileSync(path.join(__dirname, '../public/icon-192.png'));
+let accountJs;
+async function fakeAccount(p, { username }) {
+  accountJs = accountJs || require('esbuild').buildSync({ entryPoints: [path.join(__dirname, '../src/account.mjs')], bundle: true, format: 'iife', write: false, define: { __SUPABASE_URL__: '"https://fake.supabase.co"', __SUPABASE_KEY__: '"fake"' } }).outputFiles[0].text;
+  await p.route('**/account.js', r => r.fulfill({ contentType: 'text/javascript', body: accountJs }));
+  const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+  await p.route(/fake\.supabase\.co/, r => r.request().method() === 'OPTIONS' ? r.fulfill({ headers }) : r.fulfill({ headers, json: r.request().url().includes('/profiles') ? [{ username, avatar: 'ball:space' }] : [] }));
+  await p.route(/login\.adamgriffis\.me\/avatars/, r => r.fulfill({ contentType: 'image/png', body: AVATAR }));
+  if (username) await p.addInitScript(() => {
+    const b = o => btoa(JSON.stringify(o)).replace(/=/g, ''), exp = 4102444800;
+    if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', 'yes'); localStorage.setItem('sb-fake-auth-token', JSON.stringify({ access_token: [b({ alg: 'HS256', typ: 'JWT' }), b({ sub: 'u1', exp }), 'x'].join('.'), refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: exp, user: { id: 'u1' } })); }
+  });
 }
 async function open(p, d, q = '') { setNow(d); await p.goto(URL + q); await p.waitForSelector('#board .terrace'); }
 const box = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height, shown: e.offsetParent !== null || getComputedStyle(e).position === 'fixed' }; }, sel);
@@ -75,6 +91,44 @@ const resultOf = p => p.textContent('#result');
       const min = Math.min(...eff); if (process.env.SHOWHITS) console.log(name, d.date, Math.round(min));
       assert(min >= 20, `cork targets are ${Math.round(min)}px at ${name}`);
       assert(!p.errs.length, p.errs.join('; ')); await p.ctx.close();
+    });
+  }
+
+  if (run('header') || run('layout')) {
+    const WIDTHS = [['1366x768', 1366, 768], ['1440x900', 1440, 900], ['1920x1080', 1920, 1080], ['tablet portrait', 768, 1024, true], ['wide phone', 430, 932, true], ['phone', 393, 852, true], ['phone portrait', 375, 812, true], ['narrow phone', 360, 780, true], ['smallest phone', 320, 568, true], ['phone landscape', 812, 375, true]];
+    // one lane per player, side by side: each test has its own browser context
+    await Promise.all([null, 'abgriff', 'WWWWWWWWWWWWWWWW'].map(async username => { for (const [name, w, h, touch] of WIDTHS) await atest(`header ${name}, ${username ? 'signed in as ' + username : 'signed out'}: nothing overlaps or spills, and the picture shows`, async () => {
+      const p = await page(w, h, { touch, account: { username } }); await open(p, longDate); await p.waitForSelector('#acct .chip');
+      if (username) await p.waitForFunction(() => { const i = document.querySelector('#acct img'); return i && i.complete; });
+      const head = await box(p, 'header'), parts = await p.$$eval('header h1, header .date, header button, header a, header img', es => es.filter(e => e.offsetParent !== null && !e.closest('#menu')).map(e => { const r = document.createRange(); r.selectNodeContents(e); const b = e.getBoundingClientRect(), n = e.querySelector('.name'), t = e.tagName === 'IMG' || (n && !n.offsetWidth) ? b : n ? n.getBoundingClientRect() : r.getBoundingClientRect(); /* a long name is cut with dots: its box counts, not its hidden text */ return { id: e.id || e.className || e.tagName, img: e.tagName === 'IMG', l: Math.min(b.left, t.left), r: Math.max(b.right, t.right), t: b.top, b: b.bottom, w: b.width, h: b.height }; }));
+      for (const b of parts) { assert(inside(b, w, h), `${b.id} leaves the screen`); assert(b.l >= head.l && b.r <= head.r && b.t >= head.t && b.b <= head.b, `${b.id} spills out of the header`); }
+      const solid = parts.filter(b => !b.img); for (let i = 0; i < solid.length; i++) for (let j = i + 1; j < solid.length; j++) assert(!overlap(solid[i], solid[j]), `${solid[i].id} overlaps ${solid[j].id}`);
+      if (username) { const img = parts.find(b => b.img); assert(img && img.w >= 20 && img.h >= 20, 'the player\'s picture is squeezed: ' + JSON.stringify(img)); }
+      assert(head.h <= 46, `the header is ${head.h}px tall: it wrapped onto a second row. Widths: ${parts.map(b => b.id + ' ' + Math.round(b.w)).join(', ')} in ${Math.round(head.w)}`);
+      if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, `${name.replace(/ /g, '-')}-${(username || 'out').slice(0, 7)}.png`) });
+      assert(!p.errs.length, p.errs.join('; ')); await p.ctx.close();
+    }); }));
+  }
+
+  if (run('header')) {
+    const S = [saturday, 375, 812, { touch: true, account: { username: 'abgriff' } }];
+    await atest('the menu opens Send feedback for this app with the state of the game, and is shut before the screenshot', async () => {
+      const [d, w, h, o] = S, p = await page(w, h, o); await open(p, d); await pickFlask(p, answer(d)); await p.waitForFunction(() => window.GriffisFeedback && window.GriffisFeedback.o);
+      eq(await p.getAttribute('#menuBtn', 'aria-label'), L.menu); eq(await p.isVisible('#menu'), false); await p.click('#menuBtn'); eq(await p.textContent('#feedbackBtn'), L.feedback);
+      const m = await box(p, '#menu'); assert(inside(m, w, h), 'the menu leaves the screen'); await p.click('#feedbackBtn');
+      const f = await p.evaluate(() => window.__fb); eq([f.app, f.menuShut, f.context.date, f.context.pick], ['alembic', true, d.date, answer(d)]); assert(!p.errs.length, p.errs.join('; ')); await p.ctx.close();
+    });
+    await atest('if the feedback form did not load, Send feedback says so; a tap outside or Escape shuts the menu', async () => {
+      const [d, w, h, o] = S, p = await page(w, h, { ...o, feedback: false }); await open(p, d); await p.click('#menuBtn'); await p.click('#feedbackBtn'); eq(await p.isVisible('#feedbackWhy'), true); eq(await p.textContent('#feedbackWhy'), T.feedbackOff);
+      await p.click('#step'); eq(await p.isVisible('#menu'), false); await p.click('#menuBtn'); eq(await p.isVisible('#feedbackWhy'), false); await p.keyboard.press('Escape'); eq(await p.isVisible('#menu'), false); await p.ctx.close();
+    });
+    await atest('Sign out is in the menu only while someone is signed in, and it signs out', async () => {
+      const [d, w, h, o] = S, p = await page(w, h, o); await open(p, d); await p.waitForSelector('#acct img'); await p.click('#menuBtn'); await p.click('#signOutBtn'); await p.waitForSelector('#acct [data-signin]');
+      await p.click('#menuBtn'); eq(await p.isVisible('#signOutBtn'), false); eq(await p.isVisible('#feedbackBtn'), true); assert(!p.errs.length, p.errs.join('; ')); await p.ctx.close();
+    });
+    await atest('the Sign in chip appears even when account.js arrives after the puzzle', async () => {
+      const p = await page(375, 812, { account: { username: null } }); await p.route('**/account.js', async r => { await p.waitForSelector('#board .terrace', { state: 'attached' }); await r.fulfill({ contentType: 'text/javascript', body: accountJs }); });
+      await open(p, saturday); await p.waitForSelector('#acct [data-signin]', { timeout: 5000 }); await p.ctx.close();
     });
   }
 
