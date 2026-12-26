@@ -21,7 +21,7 @@
   const L = {
     how: 'How to play', rules: 'Rules', lock: 'Lock in guess', open: 'Open the tap', skip: 'Skip', replay: 'Replay run',
     share: 'Share', copied: 'Copied', next: 'Next', back: 'Back', start: 'Play today', close: 'Close', toStep2: `Go to ${step(2).toLowerCase()}`,
-    signIn: 'Sign in', trough: 'trough', showResult: 'Show result',
+    signIn: 'Sign in', trough: 'trough', showResult: 'Show result', menu: 'Menu', feedback: 'Send feedback', signOut: 'Sign out',
   };
   const STEP_NAMES = { 1: 'Read the flow', 2: 'Set the corks' };
   const stepTitle = n => `${step(n)} of ${STEPS}: ${STEP_NAMES[n]}`;
@@ -36,7 +36,7 @@
   const dt = date => { const [y, m, d] = date.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d, 12)); };
   const weekdayName = date => dt(date).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
   const dateLine = date => dt(date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
-  const dateShort = date => dt(date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const dateDay = date => dt(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
   const dayShort = date => dt(date).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
   const orderText = (b, ids) => ids.map(i => b.nodes[i].name).join(', then ');
   const orderRun = (b, events) => events.map(e => names(b, e.ids).join(' and ')).join(', then ');
@@ -168,6 +168,7 @@
 
   // ---- messages ----
   const noPuzzle = { before: 'Alembic has not opened yet. Come back soon.', after: 'There is no puzzle today. Come back soon.', missing: 'There is no puzzle today. Come back soon.', error: 'Today\'s puzzle did not load. Check your connection and reload the page.' };
+  const feedbackOff = 'The feedback form did not load. Check your connection and reload the page.';
   const savedOld = "Alembic has changed. Today's puzzle starts fresh.";
   const aria = { board: "Today's flasks", corked: ', corked' };
   const outLabel = (b, o) => {
@@ -198,7 +199,7 @@
   };
 
   const api = { BRANCHES, NAME, ICON, ADDRESS, YEAR, STEPS, MAX_RUNS, LABELS: L, STEP_NAMES, stepTitle, step, plural, times, ordinal, isAre, cap, list, onRun, flask, flaskList, names, squares, sizeText, shareWords,
-    weekdayName, dateLine, dateShort, dayShort, orderText, orderRun, GLOSS, RULES, TERMS, hint, step1Goal, step1Pick, step1None, step2Goal, tray, runCounter, openWhy, trayFull, howFilled, step1Result,
-    runFailed, resultLine, label, share, scoreHead, scoreParts, nextIn, scoreRule, onlyToday, noPuzzle, savedOld, aria, outLabel, premise, tutorial, practice, EX };
+    weekdayName, dateLine, dateDay, dayShort, orderText, orderRun, GLOSS, RULES, TERMS, hint, step1Goal, step1Pick, step1None, step2Goal, tray, runCounter, openWhy, trayFull, howFilled, step1Result,
+    runFailed, resultLine, label, share, scoreHead, scoreParts, nextIn, scoreRule, onlyToday, noPuzzle, savedOld, feedbackOff, aria, outLabel, premise, tutorial, practice, EX };
   if (typeof module !== 'undefined') module.exports = api; else root.AlembicText = api;
 })(typeof window !== 'undefined' ? window : globalThis);

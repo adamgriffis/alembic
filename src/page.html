@@ -38,15 +38,33 @@ button{font:inherit;cursor:pointer}
 button:focus-visible,.hit:focus-visible,.terrace:focus-visible,.term:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 h1,h2,h3{font-family:var(--head);margin:0}
 .app{height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:1560px;margin:0 auto;padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
-header{display:flex;align-items:center;gap:8px 10px;padding:4px 10px;background:rgba(36,20,9,.82);border:1px solid rgba(232,197,106,.35);border-radius:var(--r);color:var(--light);flex:none}
+/* Nothing in the header shrinks but the player's name (it ends in dots), so nothing can slide over its neighbour; if a screen is too narrow, the header wraps */
+header{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:4px 10px;background:rgba(36,20,9,.82);border:1px solid rgba(232,197,106,.35);border-radius:var(--r);color:var(--light);flex:none}
+header>*{flex:none}
+.ttl{display:flex;align-items:baseline;gap:10px;margin-right:auto}
 header h1{font-size:24px;color:var(--brass2);letter-spacing:.01em}
 header .date{color:#d9c79b;font-size:14px;white-space:nowrap}
 header .date .short{display:none}
-@media (max-width:520px){header{gap:4px 6px;padding:3px 8px}header h1{font-size:19px}header .date{font-size:11px}header .date .long{display:none}header .date .short{display:inline}.hbtn,.chip{padding:3px 9px;font-size:13px;min-height:30px}}
-header .sp{flex:1}
-#acct{display:inline-flex;gap:4px;align-items:center}
+@media (max-width:520px){header{gap:4px 5px;padding:3px 8px}.ttl{flex-direction:column;align-items:flex-start;gap:0}header h1{font-size:18px;line-height:1.05}header .date{font-size:11px;line-height:1.2}header .date .long{display:none}header .date .short{display:inline}}
+#acct{display:inline-flex;align-items:center}
+#acct[hidden]{display:none}
 .hbtn,.chip{white-space:nowrap;border:1px solid rgba(232,197,106,.55);background:transparent;color:var(--light);border-radius:999px;padding:5px 12px;font-size:14px;min-height:32px;text-decoration:none;display:inline-flex;align-items:center}
-.chip.k{border-color:transparent;text-decoration:underline;padding:5px 6px}
+.chip img{flex:none;width:24px;height:24px;border-radius:50%;margin:-2px 6px -2px -6px}
+.chip .name{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.hbtn.icon{padding:0 8px}
+.menu{position:absolute;right:0;top:calc(100% + 4px);z-index:20;min-width:180px;max-width:260px;padding:6px;background:#241409;border:1px solid rgba(232,197,106,.55);border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.menu[hidden]{display:none}
+.menu button{display:block;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:8px;background:transparent;color:var(--light);font-size:16px;text-align:left}
+.menu button:hover{background:rgba(232,197,106,.16)}
+.menu button[hidden],.menu p[hidden]{display:none}
+.menu p{margin:2px 12px 8px;font-size:14px;line-height:1.35}
+/* a phone shows the picture alone; the name is the chip's accessible label */
+@media (max-width:520px){.hbtn,.chip{padding:3px 8px;font-size:13px;min-height:30px}}
+@media (max-width:400px){header{column-gap:4px}.hbtn,.chip{padding:3px 6px;font-size:12px}.hbtn.icon{padding:0 6px}}
+@media (max-width:370px){header{column-gap:3px;padding:3px 6px}.hbtn,.chip{padding:3px 5px}header .date .wd{display:none}}
+@media (max-width:340px){.hbtn,.chip{font-size:11px}}
+@media (max-width:899px){.chip .name{max-width:100px}}
+@media (max-width:520px),(orientation:landscape) and (max-height:520px){.chip.who{padding:0;border-radius:50%}.chip.who img{width:28px;height:28px;margin:0}.chip.who .name{display:none}}
 .notice{margin:6px 0 0;padding:6px 10px;background:#fff3cf;border-radius:10px;font-size:14px;flex:none}
 .msg{margin:10px;color:var(--light);font-size:18px;text-align:center}
 main{flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:10px;margin-top:6px}
@@ -128,8 +146,8 @@ pre.share{background:#fff;border:1px solid var(--line);border-radius:10px;paddin
   /* a short landscape phone: the header moves to the top of the right column, so the board gets the whole height */
   .app{display:grid;grid-template-columns:minmax(0,1fr) 290px;grid-template-rows:auto auto minmax(0,1fr);column-gap:6px;padding-top:3px;padding-bottom:3px}
   main{display:contents}
-  header{grid-column:2;grid-row:1;flex-wrap:wrap;padding:2px 8px;gap:2px 6px}header h1{font-size:19px}.hbtn,.chip{min-height:28px;padding:2px 10px}
-  header .date{font-size:12px}header .date .long{display:none}header .date .short{display:inline}
+  header{grid-column:2;grid-row:1;padding:2px 6px;gap:2px 3px}.ttl{flex-direction:column;align-items:flex-start;gap:0}header h1{font-size:16px;line-height:1.05}.hbtn,.chip{min-height:28px;padding:2px 10px}
+  header .date{font-size:10px;line-height:1.2}.hbtn,.chip{font-size:11px;padding:2px 5px}.hbtn.icon{padding:0 5px}header .date .wd{display:none}header .date .long{display:none}header .date .short{display:inline}
   .notice{grid-column:2;grid-row:2;margin-top:4px}.msg{grid-column:1/-1}
   .boardwrap{grid-column:1;grid-row:1/-1}
   .panel{grid-column:2;grid-row:3;margin-top:4px;padding:6px 10px;gap:5px;max-height:100%;align-self:stretch}
@@ -140,12 +158,16 @@ pre.share{background:#fff;border:1px solid var(--line);border-radius:10px;paddin
 <body>
 <div class="app">
   <header>
-    <h1>Alembic</h1>
-    <span class="date" id="date"></span>
-    <span class="sp"></span>
+    <div class="ttl"><h1>Alembic</h1><span class="date" id="date"></span></div>
     <span id="acct" hidden></span>
     <button class="hbtn" id="howBtn" type="button"></button>
     <button class="hbtn" id="rulesBtn" type="button"></button>
+    <button class="hbtn icon" id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <div class="menu" id="menu" hidden>
+      <button id="feedbackBtn" type="button"></button>
+      <button id="signOutBtn" type="button" hidden></button>
+      <p id="feedbackWhy" role="status" hidden></p>
+    </div>
   </header>
   <p class="notice" id="notice" hidden></p>
   <p class="msg" id="msg">Loading today's puzzle.</p>
@@ -179,7 +201,7 @@ const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } cat
 const myTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) { return 'UTC'; } };
 
 // ---- labels: every control name comes from text.js, so prose and buttons agree ----
-$('howBtn').textContent = L.how; $('rulesBtn').textContent = L.rules;
+$('howBtn').textContent = L.how; $('rulesBtn').textContent = L.rules; $('menuBtn').setAttribute('aria-label', L.menu); $('feedbackBtn').textContent = L.feedback; $('signOutBtn').textContent = L.signOut; $('feedbackWhy').textContent = T.feedbackOff;
 
 // ---- underlined glossary words ----
 const termRe = new RegExp('\\b(' + T.TERMS.slice().sort((a, b) => b.length - a.length).map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(s|ed)?\\b(?! (?:' + E.NAMES.join('|') + ')\\b)', 'gi');
@@ -362,7 +384,7 @@ function sayLast() { // the result line for the stored state, so a reload says t
 }
 function render() {
   const b = day.board, c = $('controls');
-  $('date').innerHTML = `<span class="long">${T.dateLine(day.date)}</span><span class="short">${T.dateShort(day.date)}</span> · #${day.number}`;
+  $('date').innerHTML = `<span class="long">${T.dateLine(day.date)}</span><span class="short"><span class="wd">${T.dayShort(day.date)}, </span>${T.dateDay(day.date)}</span> · #${day.number}`;
   $('board').classList.toggle('pickable', G.phase === 's1-pick');
   const hint = T.hint(day);
   $('hint').innerHTML = G.phase === 's1-pick' && hint ? withTerms(hint) : '';
@@ -538,10 +560,27 @@ function closeTut() { $('tut').close(); store.set(TUT_KEY, true); }
 $('tut').addEventListener('cancel', () => store.set(TUT_KEY, true));
 $('howBtn').onclick = () => { $('rules').close(); openTutorial(0); };
 $('rulesBtn').onclick = openRules;
+// ---------- the header menu: Send feedback, and Sign out when signed in ----------
+function setMenu(open) { $('menu').hidden = !open; $('menuBtn').setAttribute('aria-expanded', String(open)); if (!open) $('feedbackWhy').hidden = true; }
+$('menuBtn').onclick = () => setMenu($('menu').hidden);
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#menu, #menuBtn')) setMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('menu').hidden) { setMenu(false); $('menuBtn').focus(); } });
+$('signOutBtn').addEventListener('click', () => { setMenu(false); $('menuBtn').focus(); });
+$('feedbackBtn').onclick = () => { if (!feedbackReady) { $('feedbackWhy').hidden = false; return; } setMenu(false); window.GriffisFeedback.open(); }; // shut first: the form's screenshot shows the board
+// The shared Send feedback form (griffis-daily-games, docs/feedback.md). F8 and three fingers held still open it too. Not when the page is shown in a frame.
+let feedbackReady = false;
+if (window.top !== window) $('menuBtn').hidden = true;
+else {
+  const s = document.createElement('script'); s.src = 'https://play.adamgriffis.me/feedback/v1.js'; s.async = true;
+  s.onload = () => { window.GriffisFeedback.init({ app: 'alembic', version: '', context: () => day ? { date: day.date, phase: G.phase, pick: G.pick, runs: G.runs, corks: view ? [...view.plugs] : [], solved: G.solved, done: G.done } : { noPuzzle: $('msg').textContent } }); feedbackReady = true; $('feedbackWhy').hidden = true; };
+  document.head.appendChild(s);
+}
 addEventListener('resize', () => view && (view.fit() || view.drawOutlets()));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => view && view.redraw()); // the web font is narrower or wider than the fallback
 
 // ---------- start up: the server picks the day ----------
+// account.js is deferred, so today's puzzle can arrive before it. Deferred scripts have run by DOMContentLoaded.
+function whenAccount(use) { if (window.AlembicAccount) use(window.AlembicAccount); else if (document.readyState !== 'complete') addEventListener('load', () => window.AlembicAccount && use(window.AlembicAccount), { once: true }); }
 function start(p) {
   day = p; window.__alembicToday = () => day.date;
   const s = store.get(SAVE_KEY);
@@ -553,7 +592,7 @@ function start(p) {
   view.pick = G.pick; view.labels = G.phase !== 's1-pick';
   view.setLevels({}); view.setFlow({});
   restoreView();
-  if (window.AlembicAccount) { window.AlembicAccount.mountAccountChip($('acct')); window.AlembicAccount.onAccountResults(adoptRemote); adoptRemote(); }
+  whenAccount(A => { A.mountAccountChip($('acct'), $('signOutBtn')); A.onAccountResults(adoptRemote); adoptRemote(); });
   if (G.phase === 'end') showResult(); else if (!store.get(TUT_KEY)) openTutorial(0);
 }
 function restoreView() { // draw the board as the saved state leaves it
@@ -584,7 +623,7 @@ function adoptRemote() {
   let d = null;
   try { const a = await fetch('/api/day?tz=' + encodeURIComponent(myTz()), { cache: 'no-store' }); if (a.ok) d = await a.json(); } catch (e) { /* offline */ }
   if (!d) return msg('error');
-  if (d.status !== 'ok') { if (window.AlembicAccount) window.AlembicAccount.mountAccountChip($('acct')); return msg(d.status); }
+  if (d.status !== 'ok') { whenAccount(A => A.mountAccountChip($('acct'), $('signOutBtn'))); return msg(d.status); }
   start(d.puzzle);
 })();
 window.__al = { get state() { return { G, day, view }; }, E, T };

@@ -92,8 +92,11 @@ async function signOut() {
   if (state.kind !== 'signedIn') return;
   try { await getClient().auth.signOut({ scope: 'local' }); } finally { set({ kind: 'signedOut' }); }
 }
-export function mountAccountChip(el) {
+/** Draws the chip in `el`. `signOutButton` is the page's own Sign out button: shown and working only while someone is signed in. */
+export function mountAccountChip(el, signOutButton) {
+  if (signOutButton) signOutButton.addEventListener('click', () => void signOut());
   const draw = () => {
+    if (signOutButton) signOutButton.hidden = state.kind !== 'signedIn';
     el.replaceChildren();
     el.hidden = state.kind === 'off' || state.kind === 'loading';
     if (state.kind === 'signingIn') el.textContent = 'Signing in…';
@@ -101,10 +104,13 @@ export function mountAccountChip(el) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.signin = '1'; b.textContent = 'Sign in'; b.addEventListener('click', signIn); el.append(b);
     } else if (state.kind === 'signedIn') {
       const a = document.createElement('a'); a.href = LOGIN_URL; a.className = 'chip'; a.title = 'Your account, for every game';
-      if (state.profile) { const img = document.createElement('img'); img.src = avatarUrl(state.profile.avatar); img.alt = ''; img.width = 20; img.height = 20; img.style.cssText = 'border-radius:50%;vertical-align:-5px;margin-right:6px'; a.append(img, document.createTextNode(state.profile.username)); }
+      if (state.profile) {
+        const img = document.createElement('img'); img.src = avatarUrl(state.profile.avatar); img.alt = '';
+        const name = document.createElement('span'); name.className = 'name'; name.textContent = state.profile.username;
+        a.classList.add('who'); a.setAttribute('aria-label', `Your account: ${state.profile.username}`); a.append(img, name);
+      }
       else a.textContent = state.unknown ? 'Your account' : 'Choose a name';
-      const out = document.createElement('button'); out.type = 'button'; out.className = 'chip k'; out.textContent = 'Sign out'; out.addEventListener('click', () => void signOut());
-      el.append(a, out);
+      el.append(a);
     }
   };
   chips.add(draw); draw(); void startAccount();

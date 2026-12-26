@@ -7,7 +7,7 @@ Spec and mockup: the handoff repo's `alembic/spec.md` and `mockup.html`. Where t
 ## Commands
 
 - `npm run build` writes `dist/` (page with engine, practice boards and text inlined, the account bundle, `public/`). `npm run dev` serves it with the `/api` functions on port 5342 (`ALEMBIC_PORT`).
-- `npm test` runs text, engine, data, server and art tests, then the build check and browser tests (about 40 seconds). Browser tests use `CHROMIUM_PATH` (default `/opt/pw-browsers/chromium`) and never trace. `SKIP_BROWSER=1 npm test` skips them. `npm run test:browser -- layout` runs one section (`layout`, `play`, `saves`, `idle`, `campaign`).
+- `npm test` runs text, engine, data, server and art tests, then the build check and browser tests (about 40 seconds). Browser tests use `CHROMIUM_PATH` (default `/opt/pw-browsers/chromium`) and never trace. `SKIP_BROWSER=1 npm test` skips them. `npm run test:browser -- layout` runs one section (`header`, `layout`, `play`, `saves`, `idle`, `campaign`). `header` signs a made-up player in against a faked account project; `SHOTS=<folder>` saves its screenshots.
 - `npm run test:slow` regenerates sample days and runs the random-player ramp check. It never writes into `data/` or `docs/`.
 - `npm run generate -- --from 2026-12-17 --to 2027-12-31` builds days into `data/days.json` and `data/generation-log.json` (about 40 seconds for 380 days).
 - `node scripts/write-docs.js --write-docs` rewrites `docs/tuning.md`. Scripts never write into `docs/` without that flag.
@@ -30,6 +30,11 @@ Spec and mockup: the handoff repo's `alembic/spec.md` and `mockup.html`. Where t
 | `ALEMBIC_NOW` | `/api/day` | Pins the server clock for tests. Ignored when `VERCEL_ENV` is `production`. |
 
 Signed in, results go to the player's `game_stats` row `alembic`, and today's result goes to the tracker through `/api/dgt-result` if sync is on.
+
+## The header and Send feedback
+
+- The header stays on one row at every tested size. Nothing in it shrinks except the player's name, which ends in dots. Phones show the player's picture without the name.
+- The menu button holds **Send feedback**, and **Sign out** when signed in. Send feedback opens the shared form (`https://play.adamgriffis.me/feedback/v1.js`, app id `alembic`; griffis-daily-games `docs/feedback.md`) with the board's state. F8 and three fingers held still open it too. There is no corner button: on a phone it would sit on the panel.
 
 ## Spec notes (differences from the mockup)
 
